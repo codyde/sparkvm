@@ -17,6 +17,7 @@ try {
   await terminal.filter({hasText:'glibc 2.'}).waitFor()
   const before = await page.locator('iframe').boundingBox()
   await page.click('#expand-hero')
+  await page.locator('dialog').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
   assert((await page.locator('iframe').boundingBox()).width > before.width)
   assert(await guest.locator('#ssh').isHidden())
   await page.click('.toolbar [data-boot]')

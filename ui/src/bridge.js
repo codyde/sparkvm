@@ -204,7 +204,17 @@ export function bind(runtime) {
         send(active,'ssh')
         break
       case 'expand': {
-        const big = $('.console').classList.toggle('expanded')
+        const panel = $('.console')
+        const bounds = () => {
+          const {left,top,width,height} = panel.getBoundingClientRect()
+          return {position:'fixed',zIndex:3,left:`${left}px`,top:`${top}px`,
+            width:`${width}px`,height:`${height}px`,right:'auto',bottom:'auto'}
+        }
+        const from = bounds()
+        panel.getAnimations().forEach(animation=>animation.cancel())
+        const big = panel.classList.toggle('expanded')
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          panel.animate([from,bounds()],{duration:420,easing:'cubic-bezier(.22,.78,.2,1)'})
         el.innerHTML = `<i data-lucide="${big?'minimize':'maximize'}"></i>`
         el.title = big ? 'Exit expanded view' : 'Expand terminal'
         createIcons({icons})
