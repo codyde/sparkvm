@@ -24,11 +24,19 @@ h1{font-size:clamp(48px,6.28vw,95px);letter-spacing:-.055em;line-height:.99}
 .launch .button{padding:15px 20px;gap:16px;font-size:17px}
 .launch .prompt{color:#ff8a4c;font:600 17px var(--mono)}
 dialog:not(:modal){position:relative;margin:0;width:100%;height:clamp(350px,33vw,460px);border-radius:12px;box-shadow:0 20px 45px #55200740,6px 7px 0 #27190d36;background:#191a1c}
-dialog:not(:modal) #minimize,dialog:modal [data-boot]{display:none}
+.hero.wide{grid-template-columns:100%}
+.hero.wide>div{display:none}
+.hero.wide dialog:not(:modal){height:clamp(400px,65dvh,740px)}
+dialog:not(:modal) #minimize,dialog:modal [data-boot],dialog:modal #expand-hero{display:none}
 #state{font:12px var(--mono);display:flex;align-items:center;gap:7px}
 #state:before{content:"";width:7px;height:7px;background:#ff915d;border-radius:50%}
 #state.Running:before{background:#91df9c}
-.toolbar [data-boot]{font-size:13px;text-decoration:none;border-left:1px solid #ffffff40;padding:0 6px 0 16px}
+.toolbar [data-boot]{font-size:13px;text-decoration:none;background:#ff915d;color:var(--ink);padding:6px 10px;border-radius:5px;font-weight:600;white-space:nowrap}
+.toolbar [data-boot]:hover{background:#ffae87}
+#expand-hero{font-size:13px;padding:0 5px;white-space:nowrap}
+@media(max-width:1080px){.toolbar strong span{display:none}}
+@media(max-width:880px){dialog:not(:modal) .toolbar{gap:7px;padding:0 8px}}
+@media(max-width:420px){dialog:not(:modal) .toolbar strong{display:none}#state{margin-right:auto}}
 section{margin:clamp(52px,6vw,88px) 0}
 h2{margin-bottom:34px}
 article{display:grid;grid-template-columns:48% 52%;border-top:1px solid var(--line);padding:28px 0;align-items:center}

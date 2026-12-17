@@ -1,5 +1,12 @@
 const dialog = document.querySelector('dialog')
 const guest = dialog.querySelector('iframe')
+const expand = document.querySelector('#expand-hero')
+expand.onclick = () => {
+  const wide = dialog.parentElement.classList.toggle('wide')
+  expand.setAttribute('aria-expanded', String(wide))
+  expand.textContent = wide ? 'Collapse ↙' : 'Expand ↗'
+  guest.contentDocument.querySelector('#panels > div:not([hidden]) textarea')?.focus()
+}
 if (location.origin !== 'http://127.0.0.1:8624') {
   const server = location.origin === 'https://sparkvm.up.railway.app' ? '' : `--server ${location.origin} `
   document.querySelector('#ssh-example').textContent = `sparkvm ssh ${server}<machine-id>`

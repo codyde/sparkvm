@@ -28,9 +28,10 @@
       </div>
       <dialog open aria-label="Live Debian workspace">
         <div class="toolbar">
-          <strong>sparkvm / <span id="guest-label">Debian 13</span></strong>
+          <strong>sparkvm<span> / Debian 13</span></strong>
           <span id="state" role="status">Booting…</span>
-          <a href="/play/" data-boot>Expand ↗</a>
+          <button id="expand-hero" aria-expanded="false">Expand ↗</button>
+          <a href="/play/" data-boot>Manage VMs</a>
           <button id="minimize">Minimize −</button>
         </div>
         <iframe src="/play/?hero" title="Live Debian ARM64 terminal" allow="clipboard-read; clipboard-write"></iframe>
