@@ -15,6 +15,10 @@ const shell=(args,dir=home)=>promisify(execFile)(process.env.SPARKVM_BIN || '../
   {env:{...process.env,HOME:dir},timeout:45000})
 try {
   await page.goto(`${host}/play/`)
+  if (process.env.TEST_ARCH) {
+    await page.click('#new')
+    await page.locator('.distro-menu button').filter({hasText:'Arch'}).click()
+  }
   await page.waitForSelector('#status.Running',{timeout:120000})
   await page.click('#ssh')
   await page.waitForSelector('#agent:visible')
@@ -29,6 +33,11 @@ try {
   assert(stderr.includes(hash))
   assert.match(stdout,/aarch64\s+42/)
   console.log('Verified guest SSH, client fingerprint and ARM64 Python')
+  if (process.env.TEST_ARCH) {
+    const arch=await shell([...args,'set -e; . /etc/os-release; test "$ID" = archarm; pacman -S --noconfirm tree; tree --version'])
+    assert.match(arch.stdout,/tree v/)
+    console.log('Verified Arch Linux ARM and signed package installation')
+  }
   if (process.env.TEST_NET) {
     const net=await shell([...args,`set -e
       python3 -c 'import socket,ipaddress; ip=socket.gethostbyname("example.com"); print(ip); assert ipaddress.ip_address(ip).is_global'
@@ -40,7 +49,7 @@ try {
   }
   await assert.rejects(shell([...args,'pwd'],stranger),/declined/)
   console.log('Verified a different key cannot reuse approval')
-  await page.locator('.xterm').click()
+  await page.locator('.xterm:visible').click()
   await page.keyboard.type('echo guest-$(cat /work/answer)')
   await page.keyboard.press('Enter')
   await page.locator('.xterm-rows').filter({hasText:'guest-42'}).waitFor()

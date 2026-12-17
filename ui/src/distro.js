@@ -4,6 +4,7 @@ export const images = [
   {id:'ubuntu24', name:'Ubuntu', version:'24.04 LTS', disk:'/ubuntu.ext4'},
   {id:'debian13', name:'Debian', version:'13', disk:'/spark.ext4'},
   {id:'alpine322', name:'Alpine', version:'3.22', disk:'/alpine.ext4'},
+  {id:'archarm', name:'Arch', version:'Rolling', disk:'/arch.ext4'},
 ]
 export const logo = image => `<img src="/${image.name.toLowerCase()}.svg" width="18" height="18" alt="">`
 
