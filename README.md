@@ -6,6 +6,15 @@ and fork-and-restore workflow. SparkVM's original code is licensed under
 [Apache-2.0](LICENSE). See [NOTICE](NOTICE), [upstream credits and sources](THIRD_PARTY.md)
 and `sparkvm licenses` for the separate licenses of bundled components.
 
+[Download corresponding source](https://github.com/codyde/sparkvm/releases/download/v0.1.0/sparkvm-source.tar)
+· [Source guide](packaging/SOURCES.md)
+
+For releases, run `bash scripts/package-source.sh /path/to/output` on Linux
+from a clean, committed tree with the release disk built. This requires
+Python 3.11+, debugfs, Git, Cargo, curl and GNU tar. Upload the tar and
+checksum alongside the executable. Refresh `guest/debian-packages.tsv` from
+the disk and review upstream pins when updating the guest or runtime.
+
 One Rust executable serves a browser-based ARM64 Linux workspace and connects an OpenSSH client to the running guest. The browser runs the kernel and guest programs. The server delivers the UI and disk, relays SSH over WebSockets, and forwards outbound TCP traffic.
 
 Open [SparkVM](https://sparkvm.up.railway.app/play/), click **Enable SSH**, then run `sparkvm ssh <machine-id>`. With a machine ID the CLI defaults to this hosted instance. Without an ID it connects locally.

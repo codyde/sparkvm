@@ -42,6 +42,10 @@ the runtime in SparkVM.
 
 ## Distribution
 
+SparkVM 0.1.0 source bundle (including Debian and runtime sources):
+https://github.com/codyde/sparkvm/releases/download/v0.1.0/sparkvm-source.tar
+See packaging/SOURCES.md for extraction and build instructions.
+
 After changing Cargo dependencies run `python3 scripts/rust-notices.py`.
 The UI build collects npm notices from the installed packages. The resulting
 licenses.txt is embedded in the binary and served at /licenses.txt.
