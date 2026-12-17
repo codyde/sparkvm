@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html{--ink:#1b1916;--paper:#fffbf1;--orange:#ff5c23;--line:#d2c9bb;--mono:Menlo,Consolas,"Liberation Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font:16px/1.5 var(--sans);background:var(--paper)}
 body,h1,h2,h3,figure,p{margin:0}
-body:has(dialog[open]){overflow:hidden}
+body:has(dialog:modal){overflow:hidden}
 .wrap{width:min(90%,1250px);margin:auto}
 a{color:inherit;text-underline-offset:4px}
 nav a,header a,footer a,.launch a{text-decoration:none}
@@ -16,21 +16,19 @@ nav,footer{gap:32px;font-size:15px;font-weight:500}
 .button{background:var(--ink);color:var(--paper);border-radius:3px;gap:12px;padding:9px 18px;font-weight:600;white-space:nowrap}
 .button span{font:21px/1 var(--sans)}
 .button:hover{background:#342c25;text-decoration:none}
-.hero{display:grid;grid-template-columns:48% 52%;align-items:center;padding:42px 0 58px}
+.hero{display:grid;grid-template-columns:48% 52%;align-items:center;padding:clamp(48px,6vw,90px) 0 clamp(54px,7vw,104px)}
 h1,h2{font:400 clamp(36px,4vw,58px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.05em}
 h1{font-size:clamp(48px,6.28vw,95px);letter-spacing:-.055em;line-height:.99}
 .hero p{font-size:clamp(19px,1.58vw,24px);line-height:1.42;letter-spacing:-.018em;max-width:min(95%,38ch);margin:24px 0 32px;text-wrap:pretty}
-.launch{gap:27px;font-weight:550}
-.launch .private{display:grid;line-height:1.3}
-.private small{font:400 12px/1.5 var(--sans)}
-@media(max-width:430px){.launch{flex-wrap:wrap}.private small{max-width:120px;line-height:1.2}}
+.launch{gap:22px;font-weight:550;flex-wrap:wrap}
 .launch .button{padding:15px 20px;gap:16px;font-size:17px}
 .launch .prompt{color:#ff8a4c;font:600 17px var(--mono)}
-figure{text-align:center}
-figure img{width:100%;height:auto;display:block}
-figcaption{display:inline-block;color:#fff4e2;background:var(--ink);font:500 13px/1.6 var(--mono);padding:7px 15px;border-radius:3px;margin-top:10px}
-figcaption span{color:#bdb4a6}
-figcaption span+span{margin-left:14px}
+dialog:not(:modal){position:relative;margin:0;width:100%;height:clamp(350px,33vw,460px);border-radius:12px;box-shadow:0 20px 45px #55200740,6px 7px 0 #27190d36;background:#191a1c}
+dialog:not(:modal) #minimize,dialog:modal [data-boot]{display:none}
+#state{font:12px var(--mono);display:flex;align-items:center;gap:7px}
+#state:before{content:"";width:7px;height:7px;background:#ff915d;border-radius:50%}
+#state.Running:before{background:#91df9c}
+.toolbar [data-boot]{font-size:13px;text-decoration:none;border-left:1px solid #ffffff40;padding:0 6px 0 16px}
 section{margin:clamp(52px,6vw,88px) 0}
 h2{margin-bottom:34px}
 article{display:grid;grid-template-columns:48% 52%;border-top:1px solid var(--line);padding:28px 0;align-items:center}
@@ -55,9 +53,9 @@ details p{margin:0 0 26px;max-width:78ch}
 footer{border-top:1px solid var(--line);padding:28px 0 42px}
 dialog{border:none;border-radius:7px;background:#fff;width:min(1450px,96vw);height:94dvh;max-width:none;max-height:none;padding:0;overflow:hidden}
 dialog::backdrop{background:#1b1916c9}
-.toolbar{background:var(--ink);color:var(--paper);height:48px;font-size:14px;padding:0 12px 0 20px;gap:16px}
+.toolbar{background:#232427;color:var(--paper);height:48px;font-size:14px;padding:0 12px 0 20px;gap:16px}
 .toolbar strong{margin-right:auto;font:14px var(--mono);color:#ff915d}
-iframe{border:none;width:100%;height:calc(100% - 48px)}
+iframe{display:block;border:none;width:100%;height:calc(100% - 48px)}
 @media(max-width:950px){
   nav{gap:18px}.launch{gap:16px}.launch .button{padding:13px;gap:10px}
   .hero p{font-size:18px}.layers{gap:18px}
@@ -69,8 +67,7 @@ iframe{border:none;width:100%;height:calc(100% - 48px)}
   .hero{padding:38px 0 30px}
   h1{font-size:clamp(42px,13vw,76px)}
   .hero p{margin:16px 0 22px}
-  figure{width:min(100%,460px);margin:auto}
-  figcaption{font-size:11px}
+  dialog:not(:modal){height:320px}
   h2{margin-bottom:22px}
   .cmd{padding-left:12px}code{font-size:13px}
   article p{max-width:100%}article{gap:18px}
@@ -78,4 +75,4 @@ iframe{border:none;width:100%;height:calc(100% - 48px)}
   .toolbar{gap:6px;padding:0 6px 0 12px}.toolbar strong{font-size:11px}
   .toolbar button,.toolbar a{font-size:12px}
 }
-@media(max-width:380px){.brand small,.prompt{display:none}.launch{font-size:14px}.launch .button{font-size:15px}}
+@media(max-width:460px){.brand small,.prompt{display:none}nav .button{font-size:13px;padding:8px;gap:5px}.launch{font-size:14px}.launch .button{font-size:15px}}

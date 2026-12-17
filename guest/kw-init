@@ -1,12 +1,13 @@
 #!/bin/bash
-export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export HOME=/root TERM=xterm-256color LANG=C.UTF-8
 /usr/lib/kw/rc
 hostname sparkvm
 /usr/lib/kw/net background
 mkdir -p /work
 cd /work
-echo "SparkVM  ·  $(uname -m)  ·  Alpine $(cat /etc/alpine-release)"
+printf '\033[2J\033[H\033[1;38;5;209mSparkVM\033[0m  ·  Debian %s  ·  %s\n\n' "$(cat /etc/debian_version)" "$(uname -m)"
+printf 'Try \033[1muname -a\033[0m or \033[1mpython3 --version\033[0m\n\n'
 export PS1='\[\e[32m\]\u@\h\[\e[0m\]:\w # '
 /usr/bin/kwbox tty serve &
 while true; do

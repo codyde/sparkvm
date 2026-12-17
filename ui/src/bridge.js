@@ -9,6 +9,8 @@ const icons = { Box, Camera, Plus, Pause, Play, GitFork, Trash2, Cpu, MemoryStic
   Clock3, Zap, Terminal, Maximize, Minimize, Eraser, HardDrive, Menu, X, Info, ChevronRight, Command, Layers }
 const $ = selector => document.querySelector(selector)
 const handles = new Map()
+const embedded = window !== parent && new URLSearchParams(location.search).has('hero')
+if (embedded) document.body.classList.toggle('hero', !frameElement?.closest('dialog:modal'))
 let app, active, timer
 
 export function html(id, content) { document.getElementById(id).innerHTML = content }
@@ -20,6 +22,7 @@ export function refresh(status, busy) {
   const server = location.origin === 'https://sparkvm.up.railway.app' ? '' : `--server ${location.origin} `
   $('#agent code').textContent = machine ? `sparkvm ssh ${server}${machine}` : ''
   $('#status').className = status
+  if (embedded) parent.postMessage({status},location.origin)
   for (const button of document.querySelectorAll('main .actions button, .quick button')) {
     button.disabled = busy || (button.id !== 'remove' && status !== 'Running' &&
       !(status === 'Paused' && !button.closest('.quick')))
@@ -47,7 +50,7 @@ export function spawn(id, capture) {
   term.loadAddon(serialize)
   term.open(panel)
   term.onData(data => app.input(id, data))
-  term.write(capture ? 'Restoring machine…' : 'Booting SparkVM · Alpine ARM64…\r\n')
+  term.write(capture ? 'Restoring machine…' : 'Booting SparkVM · Debian 13 ARM64…\r\n')
   const fail = message => {
     clearTimeout(timeout)
     worker.terminate()
@@ -114,7 +117,7 @@ export function select(id) {
   for (const [key,vm] of handles) vm.panel.hidden = key !== id
   document.body.classList.remove('open')
   resize()
-  handles.get(id).term.focus()
+  if (!document.body.classList.contains('hero')) handles.get(id).term.focus()
 }
 
 async function inventory() { app.inventory(await keys()) }
@@ -186,7 +189,7 @@ export function bind(runtime) {
         createIcons({icons})
         break
       }
-      case 'info': return dialog('SparkVM', 'Alpine ARM64 runs in this tab. Choose Enable SSH and run the displayed command with the sparkvm CLI. Check the fingerprint before granting access. Save a snapshot before closing the tab.')
+      case 'info': return dialog('SparkVM', 'Debian 13 ARM64 runs in this tab. Choose Enable SSH and run the displayed command with the sparkvm CLI. Check the fingerprint before granting access. Save a snapshot before closing the tab.')
       case 'remove':
         if (await dialog(`Delete ${$('#name').textContent}?`, 'Unsaved state will be lost. Saved snapshots will remain in this browser.', 'Delete')) app.action('remove',0)
         return

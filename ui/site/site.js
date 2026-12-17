@@ -4,25 +4,34 @@ if (location.origin !== 'http://127.0.0.1:8624') {
   const server = location.origin === 'https://sparkvm.up.railway.app' ? '' : `--server ${location.origin} `
   document.querySelector('#ssh-example').textContent = `sparkvm ssh ${server}<machine-id>`
 }
-const path = import.meta.env.DEV || location.pathname.startsWith('/site/') ? '/' : '/play/'
+function layout() {
+  const expanded = dialog.matches(':modal')
+  guest.contentDocument.body?.classList.toggle('hero', !expanded)
+  if (expanded) guest.contentDocument.querySelector('#panels > div:not([hidden]) textarea')?.focus()
+}
+guest.addEventListener('load', layout)
+window.addEventListener('message', event => {
+  if (event.source !== guest.contentWindow || event.origin !== location.origin || !event.data?.status) return
+  const state = document.querySelector('#state')
+  state.textContent = event.data.status
+  state.className = event.data.status
+})
 for (const link of document.querySelectorAll('[data-boot]')) {
-  link.href = path
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    const firstBoot = !guest.hasAttribute('src')
+    dialog.close()
     dialog.showModal()
-    if (firstBoot) {
-      guest.src = path
-      for (const action of document.querySelectorAll('.button[data-boot]')) {
-        action.innerHTML = 'Open terminal <span>↗</span>'
-      }
-      document.querySelector('#start [data-boot]').textContent = 'Open the terminal'
-    } else guest.contentWindow.focus()
+    layout()
   }
 }
-document.querySelector('#guide').onclick = () => dialog.close()
-document.querySelector('#minimize').onclick = () => dialog.close()
+function minimize() {
+  dialog.close()
+  dialog.show()
+  layout()
+}
+dialog.oncancel = e => { e.preventDefault(); minimize() }
+document.querySelector('#minimize').onclick = minimize
 for (const button of document.querySelectorAll('.cmd button')) {
   button.onclick = async () => {
     const code = button.previousElementSibling

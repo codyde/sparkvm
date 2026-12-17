@@ -184,7 +184,7 @@ impl SparkVM {
         self.snapshots = keys
             .iter()
             .filter_map(|k| k.as_string())
-            .filter(|k| k.starts_with("sparkvm1:"))
+            .filter(|k| k.starts_with("debian13:"))
             .rev()
             .collect();
         self.render();
@@ -290,7 +290,7 @@ impl SparkVM {
             }
             "capture" => match vm.pending.take() {
                 Some(Operation::Snapshot) => save(
-                    &format!("sparkvm1:{id}:{}:{bytes}", Date::now() as u64),
+                    &format!("debian13:{id}:{}:{bytes}", Date::now() as u64),
                     value,
                 ),
                 Some(Operation::Fork) => {

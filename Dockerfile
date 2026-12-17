@@ -1,6 +1,14 @@
-FROM alpine:3.22 AS guest
-COPY guest/build.sh guest/kw-init /build/
-RUN sh /build/build.sh
+FROM --platform=linux/arm64 debian:trixie-slim AS rootfs
+COPY guest/build.sh /tmp/
+RUN sh /tmp/build.sh
+COPY --chmod=755 guest/kw-init /usr/local/sbin/kw-init
+
+FROM debian:bookworm-slim AS disk
+COPY --from=rootfs / /rootfs/
+RUN mkfs.ext4 -q -F -m 0 -L kwroot -d /rootfs /disk.ext4 384M && gzip -1c /disk.ext4 >/spark.ext4.gz
+
+FROM scratch AS guest
+COPY --from=disk /spark.ext4.gz /
 
 FROM node:24-bookworm-slim AS node
 FROM rust:1.98.1-bookworm AS builder
@@ -16,7 +24,7 @@ COPY ui ui
 RUN npm run --prefix ui build
 COPY Cargo.* build.rs ./
 COPY src src
-COPY --from=guest /build/spark.ext4.gz guest/
+COPY --from=guest /spark.ext4.gz guest/
 RUN cargo build --locked --release
 
 FROM debian:bookworm-slim

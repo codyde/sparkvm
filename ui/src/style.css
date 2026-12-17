@@ -99,3 +99,10 @@ dialog .actions{justify-content:end;margin-top:24px}
   .quick svg,.quick button:last-child{display:none}
   .quick button{padding:0 6px;font-size:11px}
 }
+.hero #app{min-height:0;background:#191a1c}
+.hero aside,.hero header,.hero .title,.hero .metrics,.hero #agent,.hero .bar{display:none}
+.hero section{padding:0}
+.hero .console{border-radius:0;box-shadow:none;position:static}
+.hero .quick{margin:0;padding:10px 14px;background:#232427;color:#acaeb1;font-size:0;flex-wrap:nowrap;overflow:auto}
+.hero .quick button{background:#323337;color:#e6e6e7;border-color:#48494d}
+.hero .quick button:hover{color:#ff915d;border-color:#ff915d}
