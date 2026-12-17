@@ -68,9 +68,9 @@ iframe{display:block;border:none;width:100%;height:calc(100% - 48px)}
   nav{gap:18px}.launch{gap:16px}.launch .button{padding:13px;gap:10px}
   .hero p{font-size:18px}.layers{gap:18px}
 }
+@media(max-width:840px){nav a:not(.button,.repo){display:none}}
 @media(max-width:760px){
   header{height:72px}.brand{font-size:30px}.brand svg{width:30px}
-  nav a:not(.button){display:none}
   .hero,article,.layers{grid-template-columns:1fr;gap:24px}
   .hero{padding:38px 0 30px}
   h1{font-size:clamp(42px,13vw,76px)}
@@ -83,4 +83,5 @@ iframe{display:block;border:none;width:100%;height:calc(100% - 48px)}
   .toolbar{gap:6px;padding:0 6px 0 12px}.toolbar strong{font-size:11px}
   .toolbar button,.toolbar a{font-size:12px}
 }
+@media(max-width:520px){nav .repo{display:none}}
 @media(max-width:460px){.brand small,.prompt{display:none}nav .button{font-size:13px;padding:8px;gap:5px}.launch{font-size:14px}.launch .button{font-size:15px}}
