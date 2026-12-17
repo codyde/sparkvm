@@ -1,9 +1,11 @@
 .PHONY: build ui install test
 
-build: ui guest/spark.ext4.gz
+DISKS = guest/spark.ext4.gz guest/ubuntu.ext4.gz guest/alpine.ext4.gz
+
+build: ui $(DISKS)
 	cargo build --locked --release
 
-guest/spark.ext4.gz: guest/build.sh guest/kw-init Dockerfile
+$(DISKS): guest/build.sh guest/kw-init Dockerfile
 	docker build --target guest --output type=local,dest=guest .
 
 ui:
@@ -15,4 +17,5 @@ install: build
 
 test:
 	cd ui && node hero.test.mjs
+	cd ui && node distros.test.mjs
 	cd ui && node tests.mjs

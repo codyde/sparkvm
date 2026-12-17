@@ -13,6 +13,13 @@ gzip -dc guest/spark.ext4.gz > "$stage/disk"
 debugfs -R 'cat /usr/share/sparkvm/debian-packages.tsv' "$stage/disk" > "$src/debian-packages.tsv"
 cmp "$src/debian-packages.tsv" "$src/sparkvm/guest/debian-packages.tsv"
 python3 scripts/debian-sources.py "$src/debian-packages.tsv" "$src/debian"
+for distro in ubuntu alpine; do
+  gzip -dc "guest/$distro.ext4.gz" > "$stage/disk"
+  debugfs -R "cat /usr/share/sparkvm/$distro-packages.tsv" "$stage/disk" > "$src/$distro-packages.tsv"
+  cmp "$src/$distro-packages.tsv" "$src/sparkvm/guest/$distro-packages.tsv"
+done
+python3 scripts/debian-sources.py "$src/ubuntu-packages.tsv" "$src/ubuntu"
+python3 scripts/alpine-sources.py "$src/alpine-packages.tsv" "$src/alpine" "${APORTS_DIR:-$stage/aports}"
 grep -q '"unkernel": "0.3.0-261211-8c60aa6"' "$src/sparkvm/ui/package.json"
 cp "$src/sparkvm/packaging/SOURCES.md" "$src/README.md"
 (

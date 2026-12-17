@@ -19,8 +19,8 @@ aside{width:258px;display:flex;flex-direction:column;flex:none;background:#f8f8f
 #new:hover,dialog button:last-child:hover{background:#d94616}
 h3{text-transform:uppercase;letter-spacing:1px;font-size:11px;color:#77797d;margin:30px 10px 11px;font-weight:640}
 h3 span{display:inline-block;background:#eaeae7;min-width:18px;text-align:center;border-radius:5px;margin-left:4px;padding:2px;letter-spacing:0}
-.inventory button:not(#new),.empty{border:none;background:none;justify-content:start;gap:10px;padding:0 11px;height:39px}
-.inventory button:not(#new):hover{background:#eeede9}
+.inventory button:not(#new,.distro-menu button),.empty{border:none;background:none;justify-content:start;gap:10px;padding:0 11px;height:39px}
+.inventory button:not(#new,.distro-menu button):hover{background:#eeede9}
 .inventory button.selected:not(#new){background:#ffeadf;color:#c6400e;font-weight:600}
 .dot{width:7px;height:7px;background:currentColor;border-radius:50%;display:inline-block}
 .Running{color:#158654;background:#e5f7ed}

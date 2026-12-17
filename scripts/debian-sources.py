@@ -9,6 +9,7 @@ import sys
 import urllib.parse
 
 manifest, output = map(pathlib.Path, sys.argv[1:])
+ubuntu = manifest.name == "ubuntu-packages.tsv"
 packages = {tuple(line.split("\t")[2:]) for line in manifest.read_text().splitlines()}
 
 
@@ -36,6 +37,13 @@ def collect(package):
     snapshot = {}
 
     def download(path):
+        if ubuntu:
+            base = f"https://archive.ubuntu.com/ubuntu/pool"
+            try:
+                fetch(f"{base}/main/{prefix}/{name}/{path.name}", path)
+            except subprocess.CalledProcessError:
+                fetch(f"{base}/universe/{prefix}/{name}/{path.name}", path)
+            return
         try:
             fetch(pool + path.name, path)
         except subprocess.CalledProcessError:
@@ -77,5 +85,5 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         if job.exception():
             errors += 1
             print(jobs[job], job.exception(), flush=True)
-    print(f"{len(jobs)-errors}/{len(jobs)} Debian sources verified")
+    print(f"{len(jobs)-errors}/{len(jobs)} {output.name} sources verified")
     sys.exit(bool(errors))

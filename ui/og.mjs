@@ -24,8 +24,8 @@ try {
     section{height:165px;overflow:hidden}section svg{width:100%;margin-top:-88px}
   </style><header>${brand}sparkvm</header>
   <h1>Linux VMs<br>in your browser.</h1>
-  <p>Boot Debian in a tab.<br>Fork a VM or connect over SSH.</p>
-  ${['debian-01','debian-02'].map(name => `<article>
+  <p>Boot Ubuntu in a tab.<br>Fork a VM or connect over SSH.</p>
+  ${['ubuntu-01','ubuntu-02'].map(name => `<article>
     <nav><i></i><i></i><i></i><span>${name}</span></nav>
     <section>${valley}</section>
     <main><b>root@${name}:~#</b> uname -sm<br>Linux aarch64<br><b>root@${name}:~#</b> <em></em></main>

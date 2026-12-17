@@ -1,0 +1,15 @@
+.distro-menu{position:fixed;margin:0;inset:auto;width:min(268px,96vw);padding:6px;background:#28292d;color:#fffaf1;border:1px solid #46474b;border-radius:10px;box-shadow:0 12px 32px #0006;font:14px/1.4 Arial,sans-serif}
+.distro-menu b{display:block;color:#b9bbc2;font:600 11px Arial;text-transform:uppercase;letter-spacing:1.2px;padding:10px}
+.distro-menu button,.toolbar #distro{display:flex;align-items:center;gap:9px;white-space:nowrap;border:0;background:none;color:inherit;font:600 14px Arial;border-radius:6px}
+.distro-menu button{width:100%;height:42px;min-height:42px;justify-content:start;padding:0 10px}
+.distro-menu button:hover,.distro-menu button:focus-visible,.distro-menu button[aria-pressed=true]{background:#3a3b40;box-shadow:none}
+.distro-menu button[aria-pressed=true]:after{content:'✓';color:#ff976e;margin-left:auto}
+.distro-menu small,.toolbar #distro span{font:12px monospace;color:#c9c9cc}
+.distro-menu div{border-top:1px solid #48494d;margin:6px 4px 0;padding:10px 4px 6px;font-size:12px;color:#c9c9cc}
+.toolbar #distro{margin-right:auto;padding:0 9px;min-height:32px;background:#35363a;border:1px solid #48494d}
+.toolbar #distro:hover{background:#44454a;box-shadow:none}
+.toolbar #distro svg{color:#ff986a}
+dialog:not(:modal){container-type:inline-size}
+@container(max-width:530px){.toolbar #distro span{display:none}}
+@container(max-width:410px){.toolbar #state{font-size:0;gap:0}.toolbar #distro{font-size:12px;gap:5px;padding:0 5px}.toolbar #state{margin-right:0}}
+@container(max-width:330px){.toolbar #distro img{display:none}.toolbar #expand-hero{font-size:11px;padding:0}.toolbar [data-boot]{font-size:11px;padding:6px}}
