@@ -62,7 +62,9 @@ function toggleSSH() {
         cat > /run/spark-authorized
         test -f /run/spark-host || ssh-keygen -q -t ed25519 -N '' -f /run/spark-host
         if ! test -f /run/spark.pid || ! kill -0 "$(cat /run/spark.pid)" 2>/dev/null; then
-          /usr/sbin/sshd -f /dev/null -h /run/spark-host -p 2222 -o ListenAddress=127.0.0.1 \
+          daemon=/usr/sbin/sshd
+          test -x "$daemon" || daemon=/usr/bin/sshd
+          "$daemon" -f /dev/null -h /run/spark-host -p 2222 -o ListenAddress=127.0.0.1 \
             -o PidFile=/run/spark.pid -o AuthorizedKeysFile=/run/spark-authorized \
             -o AuthenticationMethods=publickey -o PermitRootLogin=prohibit-password \
             -o DisableForwarding=yes -o Subsystem="sftp internal-sftp"

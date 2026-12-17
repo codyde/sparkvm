@@ -26,6 +26,10 @@ the runtime in SparkVM.
   filesystem, not an official Canonical image. See /usr/share/doc,
   /usr/share/common-licenses and /usr/share/sparkvm/ubuntu-packages.tsv.
   Package sources: https://archive.ubuntu.com/ubuntu/
+- **Arch Linux ARM** (rolling): a custom guest assembled from signed
+  packages. See `/usr/share/sparkvm/arch-packages.txt`, `/usr/share/licenses/`,
+  https://github.com/archlinuxarm/PKGBUILDs and https://gitlab.archlinux.org/archlinux/packaging/packages.
+  Additional source archive: https://github.com/codyde/sparkvm/releases/download/v0.3.0/arch-source.tar
 - **Alpine Linux 3.22 ARM64**: /usr/share/sparkvm/alpine-packages.tsv
   lists package versions, origins, aports commits and license identifiers.
   Sources: https://github.com/alpinelinux/aports and https://distfiles.alpinelinux.org/
@@ -51,8 +55,8 @@ the runtime in SparkVM.
 
 ## Distribution
 
-SparkVM 0.2.0 source bundle (including guest and runtime sources):
-https://github.com/codyde/sparkvm/releases/download/v0.2.0/sparkvm-source.tar
+SparkVM 0.3.0 source bundle (including guest and runtime sources):
+https://github.com/codyde/sparkvm/releases/download/v0.3.0/sparkvm-source.tar
 See packaging/SOURCES.md for extraction and build instructions.
 
 After changing Cargo dependencies run `python3 scripts/rust-notices.py`.

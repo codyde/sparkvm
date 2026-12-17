@@ -7,7 +7,7 @@ replace the terms of the components distributed with it.
 SparkVM uses unkernel by Pooya Parsa (Copyright 2026 Pooya Parsa) for the
 WebAssembly Linux kernel, ARM64 execution, JavaScript SDK and snapshot engine.
 Its Linux port builds on linux-wasm by Joel Severin. The guest userspace
-comes from Ubuntu, Debian and Alpine Linux. We thank their contributors
+comes from Ubuntu, Debian, Alpine Linux and Arch Linux ARM. We thank their contributors
 and those of Linux and BusyBox.
 
 The fork-and-restore workflow and visual design were inspired by flintvm

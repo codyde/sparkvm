@@ -76,6 +76,7 @@ pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
             &include_bytes!("../guest/ubuntu.ext4.gz")[..],
         ),
         ("/spark.ext4", &include_bytes!("../guest/spark.ext4.gz")[..]),
+        ("/arch.ext4", &include_bytes!("../guest/arch.ext4.gz")[..]),
         (
             "/alpine.ext4",
             &include_bytes!("../guest/alpine.ext4.gz")[..],
@@ -112,6 +113,7 @@ pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
         .route("/spark.ext4", get(disk_range))
         .route("/ubuntu.ext4", get(disk_range))
         .route("/alpine.ext4", get(disk_range))
+        .route("/arch.ext4", get(disk_range))
         .route("/register", get(register))
         .route("/stream/{ticket}", get(attach))
         .route("/ssh/{machine}", get(ssh))

@@ -6,13 +6,15 @@ and fork-and-restore workflow. SparkVM's original code is licensed under
 [Apache-2.0](LICENSE). See [NOTICE](NOTICE), [upstream credits and sources](THIRD_PARTY.md)
 and `sparkvm licenses` for the separate licenses of bundled components.
 
-[Download corresponding source](https://github.com/codyde/sparkvm/releases/download/v0.2.0/sparkvm-source.tar)
+[Download corresponding source](https://github.com/codyde/sparkvm/releases/download/v0.3.0/sparkvm-source.tar)
+· [Arch guest sources](https://github.com/codyde/sparkvm/releases/download/v0.3.0/arch-source.tar)
 · [Source guide](packaging/SOURCES.md)
 
-For releases, run `bash scripts/package-source.sh /path/to/output` on Linux
+For releases, set `ARCH_SOURCE_DIR` to the reviewed `arch-source/` directory
+for the exact Arch inventory, then run `bash scripts/package-source.sh /path/to/output` on Linux
 from a clean, committed tree with the release disk built. This requires
-Python 3.11+, debugfs, Git, Cargo, curl and GNU tar. Upload the tar and
-checksum alongside the executable. Refresh `guest/*-packages.tsv` from
+Python 3.11+, debugfs, Git, Cargo, curl and GNU tar. Upload both tars and
+checksums alongside the executable. Refresh `guest/*-packages.*` from
 the disks and review upstream pins when updating the guests or runtime.
 
 One Rust executable serves a browser-based ARM64 Linux workspace and connects an OpenSSH client to the running guest. The browser runs the kernel and guest programs. The server delivers the UI and disk, relays SSH over WebSockets, and forwards outbound TCP traffic.
@@ -75,7 +77,8 @@ sparkvm ssh --server https://your.domain <machine-id> 'uname -m'
 
 ## Session model
 
-- Ubuntu 24.04 LTS starts automatically. Pick Debian 13 or Alpine 3.22 in the terminal toolbar to start or revisit a VM. **New machine** always creates a fresh VM. Forks and snapshots keep the original distribution.
+- Ubuntu 24.04 LTS starts automatically. Pick Debian 13, Alpine 3.22 or Arch Linux ARM in the terminal toolbar to start or revisit a VM. **New machine** always creates a fresh VM. Forks and snapshots keep the original distribution.
+- Arch is a rolling ARM64 environment with `pacman`, HTTPS core and extra mirrors, and Arch Linux ARM package signature verification. Use `pacman -Q` to list installed packages.
 - Each ARM64 guest has 1 GiB of virtual RAM, Bash, Git, Python 3, curl and OpenSSH. Ubuntu and Debian use glibc (`apt update` before installing packages); Alpine uses musl and `apk`. [unkernel](https://github.com/pithings/unkernel) runs Linux in WebAssembly and emulates ARM64 userspace. Guest filesystem changes are private to each browser worker.
 - The site is public when deployed. Visitors start their own machines; no public list of VMs exists. On **Enable SSH** the worker registers a random temporary ID. The first approved public key receives root access for that registration; a different key is rejected. Disconnect and re-enable to change keys. SSH terminates in the guest. The CLI pins the host key supplied by the browser over the trusted server connection.
 - Keep the tab open and running. Browser suspension, closing the tab, a server restart or connection loss can interrupt SSH. Use **Snapshot** to save state to IndexedDB before closing. Opening a snapshot or fork requires a new SSH registration. Snapshots stay on the original browser origin and may depend on the exact image and kernel build.

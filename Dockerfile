@@ -31,7 +31,12 @@ RUN mkfs.ext4 -q -F -m 0 -L kwroot -d /ubuntu /ubuntu.ext4 512M \
  && mkfs.ext4 -q -F -m 0 -L kwroot -d /alpine /alpine.ext4 256M \
  && gzip -1 /ubuntu.ext4 /alpine.ext4
 
+FROM archlinux:base AS arch
+COPY guest/kw-init guest/arch.sh /
+RUN bash /arch.sh
+
 FROM scratch AS guest
+COPY --from=arch /out/arch.ext4.gz /
 COPY --from=disk /spark.ext4.gz /
 COPY --from=extra-disks /ubuntu.ext4.gz /alpine.ext4.gz /
 
