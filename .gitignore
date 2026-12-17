@@ -1,0 +1,6 @@
+target/
+/guest/*.gz
+ui/dist
+ui/src/generated
+node_modules
+.env

@@ -1,0 +1,14 @@
+#!/bin/bash
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root TERM=xterm-256color LANG=C.UTF-8
+/usr/lib/kw/rc
+hostname sparkvm
+/usr/lib/kw/net background
+mkdir -p /work
+cd /work
+echo "SparkVM  ·  $(uname -m)  ·  Alpine $(cat /etc/alpine-release)"
+export PS1='\[\e[32m\]\u@\h\[\e[0m\]:\w # '
+/usr/bin/kwbox tty serve &
+while true; do
+    /usr/bin/setsid -c /bin/bash --norc -i </dev/hvc0 >/dev/hvc0 2>&1
+done

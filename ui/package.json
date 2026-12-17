@@ -1,0 +1,25 @@
+{
+  "name": "sparkvm-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wasm": "PATH=\"$HOME/.cargo/bin:$PATH\" cargo build --release --target wasm32-unknown-unknown && wasm-bindgen --target web --no-typescript --out-dir src/generated target/wasm32-unknown-unknown/release/sparkvm_ui.wasm",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-serialize": "^0.14.0",
+    "@xterm/xterm": "^6.0.0",
+    "idb-keyval": "^6.2.2",
+    "lucide": "^0.577.0",
+    "unkernel": "0.3.0-261211-8c60aa6"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "vite": "^7.3.0"
+  }
+}

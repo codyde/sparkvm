@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SparkVM — Linux VMs in your browser</title>
+  <meta name="description" content="Boot Linux in a browser tab. Fork a live shell, take a snapshot and pick up where you left off. A WebAssembly experiment from flintvm.">
+  <meta name="theme-color" content="#ff5c23">
+  <link rel="icon" href="/spark.svg">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body id="top">
+  <div class="mast">
+    <header class="wrap">
+      <a class="brand" href="#top">
+        <svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true" fill="currentColor">
+          <path d="M16 0Q17 7 10 13L5 18Q-6 32 13 41Q7 33 15 25L21 17Q32 31 24 41Q42 35 35 18L30 11L28 19Q26 7 16 0Z"/>
+          <path d="M20 26Q9 38 19 42Q28 40 20 26Z"/>
+        </svg>sparkvm<small>v0.1.0</small>
+      </a>
+      <nav><a href="#start">Quickstart</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a class="button" href="/play/" data-boot>Boot Linux <span>↗</span></a></nav>
+    </header>
+    <main class="wrap hero">
+      <div>
+        <h1>Linux VMs<br>in your browser.</h1>
+        <p>Boot a real Linux shell in a tab. Fork a running machine, try something wild, then jump back to a snapshot. All on your own CPU.</p>
+        <div class="launch"><a class="button" href="/play/" data-boot><span class="prompt">❯_</span> Boot Linux <span>→</span></a><a href="#ssh">SSH quickstart ↓</a></div>
+      </div>
+      <figure>
+        <img src="./stack.svg" width="680" height="610" alt="Three stacked browser windows in perspective. The front Linux terminal shows a pixel-art flame and the output of uname.">
+        <figcaption><span>runtime:</span> wasm <span>host:</span> your browser</figcaption>
+      </figure>
+    </main>
+  </div>
+  <div class="wrap">
+    <section id="ssh">
+      <h2>One binary, two terminals</h2>
+      <article><div><h3><b>1</b>Get the CLI</h3><p><a href="/download/sparkvm" download>Download SparkVM for Linux x86-64</a>. Make it executable and put it on your PATH. Run the command to serve your own copy, or just click Boot Linux on this site.</p></div><div class="cmd"><code>sparkvm run</code><button>Copy</button></div></article>
+      <article><div><h3><b>2</b>Connect from another shell</h3><p>Click Enable SSH in the guest. Copy the exact command into your terminal. Compare the key fingerprints and approve the first connection in your browser.</p></div><div class="cmd"><code id="ssh-example">sparkvm ssh</code></div></article>
+    </section>
+    <section id="start">
+      <h2>Your first fork</h2>
+      <article>
+        <div><h3><b>1</b>Leave a note</h3>
+        <p><a href="/play/" data-boot>Boot the demo</a> and paste this into the terminal. It writes a file inside your Linux machine.</p></div>
+        <div class="cmd"><code>echo "hello from the original" &gt; /tmp/note</code><button>Copy</button></div>
+      </article>
+      <article>
+        <div><h3><b>2</b>Change the copy</h3>
+        <p>Click <strong>Fork</strong> in the toolbar. The new VM picks up at the same shell prompt. Overwrite the note there.</p></div>
+        <div class="cmd"><code>echo "hello from the fork" &gt; /tmp/note</code><button>Copy</button></div>
+      </article>
+      <article>
+        <div><h3><b>3</b>Read both versions</h3>
+        <p>Run this in each machine. Switch between them in the sidebar to see where their files diverged.</p></div>
+        <div class="cmd"><code>cat /tmp/note</code><button>Copy</button></div>
+      </article>
+    </section>
+    <section id="how">
+      <h2>Where does Linux run?</h2>
+      <div class="layers">
+        <div><span>01 / Server</span><h3>Deliver the files</h3><p>The web server sends the page, WebAssembly runtime and Linux image. It doesn’t provision a server for each visitor.</p></div>
+        <div><span>02 / Browser</span><h3>Run the machine</h3><p>SparkVM starts a Web Worker for each guest. A WebAssembly Linux kernel runs ARM64 Alpine programs with 1 GiB of guest memory.</p></div>
+        <div><span>03 / Storage</span><h3>Save the state</h3><p>Snapshot captures the running machine, including its shell and files. IndexedDB keeps it in this browser so you can restore it after a reload.</p></div>
+      </div>
+    </section>
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details open><summary>What’s the connection to flintvm?</summary><p><a href="https://flint.hatchway.run/">flintvm</a> runs Linux microVMs on Apple silicon. SparkVM brings that fork-and-restore workflow to a browser tab using Rust and WebAssembly. The snapshot formats are different.</p></details>
+      <details><summary>What’s in the guest?</summary><p>Alpine Linux for ARM64 with Bash, Python, Git, curl and OpenSSH. Guests can resolve public IPv4 addresses and access public HTTP and HTTPS sites. Other TCP ports depend on the host. Ping and general UDP are unavailable.</p></details>
+      <details><summary>Can I SSH into a browser tab?</summary><p>Yes. The <a href="#ssh">SSH quickstart</a> works locally and on Railway. Keep the guest running. Each restored or forked VM needs its own connection.</p></details>
+      <details><summary>What happens when I close the tab?</summary><p>The VM stops. Click Snapshot and wait for confirmation before you leave. Open the demo again in the same browser and select your snapshot in the sidebar. Clearing site data also deletes saved snapshots.</p></details>
+      <details><summary>Does a friend opening this page get my VM?</summary><p>No. Each visitor boots a fresh copy. The demo stores snapshots on your device, so sharing the link shares the starting image, not your changes.</p></details>
+    </section>
+    <footer><a href="https://flint.hatchway.run/">An offshoot of <strong>flintvm ↗</strong></a><a href="#top">Back to top ↑</a></footer>
+  </div>
+  <dialog aria-label="Linux playground">
+    <div class="toolbar"><strong>sparkvm / playground</strong><a href="#start" id="guide">Quickstart ↓</a><button id="minimize">Minimize <span>−</span></button></div>
+    <iframe title="SparkVM Linux playground" allow="clipboard-read; clipboard-write"></iframe>
+  </dialog>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

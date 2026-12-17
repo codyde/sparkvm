@@ -1,0 +1,82 @@
+# SparkVM
+
+One Rust executable serves a browser-based ARM64 Linux workspace and connects an OpenSSH client to the running guest. The browser runs the kernel and guest programs. The server delivers the UI and disk, relays SSH over WebSockets, and forwards outbound TCP traffic.
+
+Open [SparkVM](https://sparkvm.up.railway.app/play/), click **Enable SSH**, then run `sparkvm ssh <machine-id>`. With a machine ID the CLI defaults to this hosted instance. Without an ID it connects locally.
+
+## Local
+
+On Linux x86-64, download the CLI from the hosted instance:
+
+```sh
+mkdir -p ~/.local/bin
+curl -fL https://sparkvm.up.railway.app/download/sparkvm -o ~/.local/bin/sparkvm
+chmod +x ~/.local/bin/sparkvm
+```
+
+Use `make install` below for a native build. The server prints a URL when it starts:
+
+```sh
+sparkvm run
+```
+
+Open **http://127.0.0.1:8624/play/** in current desktop Chromium. `/` serves the landing page. Click **Enable SSH**. In another terminal:
+
+```sh
+sparkvm ssh
+```
+
+Compare the SHA256 fingerprint in both windows and approve the key in the VM tab. `sparkvm ssh` uses the only SSH-enabled VM on the default local server. For multiple machines or a non-default port, copy the command displayed by the browser. For example:
+
+```sh
+sparkvm ssh --server http://127.0.0.1:8624 <machine-id> 'cd /work && python3 -V'
+sparkvm ssh --server http://127.0.0.1:9000 <machine-id>
+```
+
+Use `sparkvm run --port 9000` to change the port. Local mode binds to IPv4 loopback; open the literal address printed at startup. SSH clients need `ssh` and `ssh-keygen` in PATH. SparkVM creates its own Ed25519 identity under `~/.config/sparkvm/` or accepts `-i PATH`. The private key stays on the CLI machine.
+
+## Railway
+
+Deploy this directory as a single service using `Dockerfile` and `railway.toml`. Generate an HTTPS domain for the service in Railway Networking. The container uses `PORT` and `RAILWAY_PUBLIC_DOMAIN`; for a custom domain set `SPARKVM_ORIGIN=https://your.domain`. Make sure the deployed service has a domain before starting it. Health check: `/health`. Leave the service at **one replica** because live registrations are in memory. No TCP proxy, shared SSH key, volume or database is required.
+
+```sh
+railway login
+railway link
+railway up --detach -m "Deploy SparkVM"
+```
+
+Visit `https://your.domain/play/`, enable SSH and copy the command. On the machine that needs shell access:
+
+```sh
+sparkvm ssh --server https://your.domain <machine-id>
+sparkvm ssh --server https://your.domain <machine-id> 'uname -m'
+```
+
+`SPARKVM_SERVER` sets the CLI server instead of `--server`. Only loopback permits plain HTTP. With another host, terminate TLS at a reverse proxy forwarding HTTP Range and WebSocket upgrade requests to `sparkvm run --origin https://your.domain --port 8080`.
+
+## Session model
+
+- The bundled image is Alpine Linux ARM64 with Bash, Git, Python 3, curl and OpenSSH. Each guest has 1 GiB of virtual RAM. [unkernel](https://github.com/pithings/unkernel) runs Linux in WebAssembly and emulates ARM64 userspace. The guest filesystem changes are private to its browser worker.
+- The site is public when deployed. Visitors start their own machines; no public list of VMs exists. On **Enable SSH** the worker registers a random temporary ID. The first approved public key receives root access for that registration; a different key is rejected. Disconnect and re-enable to change keys. SSH terminates in the guest. The CLI pins the host key supplied by the browser over the trusted server connection.
+- Keep the tab open and running. Browser suspension, closing the tab, a server restart or connection loss can interrupt SSH. Use **Snapshot** to save state to IndexedDB before closing. Opening a snapshot or fork requires a new SSH registration. Snapshots stay on the original browser origin and may depend on the exact image and kernel build.
+- DNS returns public IPv4 addresses. Local servers support public TCP; hosted servers allow ports 80 and 443 plus any additional ports set in `SPARKVM_TCP_PORTS` (e.g. `8080,8443`). All modes block private and special-use networks and SMTP ports 25, 465 and 587. General UDP, IPv6 and ICMP ping are unavailable. The relay is shared by visitors, with a 128-operation limit and a two-minute idle timeout.
+
+## Build and verify
+
+For a Linux x86-64 container image:
+
+```sh
+docker build -t sparkvm .
+```
+
+For a native executable, use recent Rust with rustup, Docker for packaging the Alpine disk, Make, Node 24+ and npm:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.126 --locked
+make install
+```
+
+The build embeds `ui/dist` and `guest/spark.ext4.gz` in `target/release/sparkvm`. Add `~/.local/bin` to PATH. Only the binary is needed on other compatible machines. See `ui/package-lock.json` and `Cargo.lock` for dependencies; the Linux kernel and Alpine packages carry their respective upstream licenses.
+
+With `sparkvm run` active, run `CHROMIUM=/usr/bin/chromium make test`. Set `URL=https://your.domain` to test a hosted deployment instead. The browser test generates an isolated temporary identity, checks the fingerprint, runs Python through SSH, reads its file in the browser and tests reconnect and disconnect.

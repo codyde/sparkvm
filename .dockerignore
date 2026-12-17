@@ -1,0 +1,7 @@
+.git
+**/target
+**/node_modules
+ui/dist
+ui/src/generated
+guest/*.gz
+.env*
