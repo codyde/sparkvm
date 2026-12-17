@@ -4,10 +4,16 @@ fn main() {
     println!("cargo:rerun-if-changed=ui/dist");
     println!("cargo:rerun-if-changed=guest/spark.ext4.gz");
     let base = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("ui/dist");
-    let mut names: Vec<_> = ["index.html", "site/index.html", "spark.svg", "valley.svg"]
-        .into_iter()
-        .map(String::from)
-        .collect();
+    let mut names: Vec<_> = [
+        "index.html",
+        "site/index.html",
+        "spark.svg",
+        "valley.svg",
+        "licenses.txt",
+    ]
+    .into_iter()
+    .map(String::from)
+    .collect();
     for file in
         fs::read_dir(base.join("assets")).expect("Build ui/ first (npm ci && npm run build)")
     {

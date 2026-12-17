@@ -21,6 +21,8 @@ RUN curl -fsSL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.
 COPY ui/package*.json ui/
 RUN npm ci --prefix ui
 COPY ui ui
+COPY LICENSE NOTICE THIRD_PARTY.md ./
+COPY third_party third_party
 RUN npm run --prefix ui build
 COPY Cargo.* build.rs ./
 COPY src src

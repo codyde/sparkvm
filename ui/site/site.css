@@ -58,7 +58,7 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:'+';color:#ce4408;font:24px var(--mono)}
 details[open] summary:after{content:'−'}
 details p{margin:0 0 26px;max-width:78ch}
-footer{border-top:1px solid var(--line);padding:28px 0 42px}
+footer{border-top:1px solid var(--line);padding:28px 0 42px;flex-wrap:wrap}
 dialog{border:none;border-radius:7px;background:#fff;width:min(1450px,96vw);height:94dvh;max-width:none;max-height:none;padding:0;overflow:hidden}
 dialog::backdrop{background:#1b1916c9}
 .toolbar{background:#232427;color:var(--paper);height:48px;font-size:14px;padding:0 12px 0 20px;gap:16px}

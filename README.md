@@ -1,5 +1,11 @@
 # SparkVM
 
+Powered by [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa.
+The [flintvm](https://flint.hatchway.run/) project inspired the interface
+and fork-and-restore workflow. SparkVM's original code is licensed under
+[Apache-2.0](LICENSE). See [NOTICE](NOTICE), [upstream credits and sources](THIRD_PARTY.md)
+and `sparkvm licenses` for the separate licenses of bundled components.
+
 One Rust executable serves a browser-based ARM64 Linux workspace and connects an OpenSSH client to the running guest. The browser runs the kernel and guest programs. The server delivers the UI and disk, relays SSH over WebSockets, and forwards outbound TCP traffic.
 
 Open [SparkVM](https://sparkvm.up.railway.app/play/), click **Enable SSH**, then run `sparkvm ssh <machine-id>`. With a machine ID the CLI defaults to this hosted instance. Without an ID it connects locally.

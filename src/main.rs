@@ -14,6 +14,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Print embedded third-party notices and license texts.
+    Licenses,
     /// Serve the bundled playground. Defaults to loopback.
     Run {
         #[arg(long, env = "PORT", default_value_t = 8624)]
@@ -43,6 +45,15 @@ async fn main() -> Result<ExitCode> {
         port: 8624,
         origin: None,
     }) {
+        Commands::Licenses => {
+            use std::io::Write;
+            if let Err(e) = std::io::stdout().write_all(include_bytes!("../ui/dist/licenses.txt"))
+                && e.kind() != std::io::ErrorKind::BrokenPipe
+            {
+                return Err(e.into());
+            }
+            Ok(ExitCode::SUCCESS)
+        }
         Commands::Run { port, origin } => {
             let origin = origin.or_else(|| {
                 std::env::var("RAILWAY_PUBLIC_DOMAIN")
