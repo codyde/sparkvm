@@ -9,6 +9,14 @@ src="$stage/sparkvm-source"
 mkdir -p "$src/runtime" "$src/sparkvm"
 git archive HEAD | tar -xC "$src/sparkvm"
 git rev-parse HEAD > "$src/REVISION"
+arch="${ARCH_SOURCE_DIR:?Set ARCH_SOURCE_DIR to the reviewed Arch source tree (see packaging/SOURCES.md)}"
+gzip -dc guest/arch.ext4.gz > "$stage/disk"
+debugfs -R 'cat /usr/share/sparkvm/arch-packages.txt' "$stage/disk" > "$src/arch-packages.txt"
+cmp "$src/arch-packages.txt" "$src/sparkvm/guest/arch-packages.txt"
+cmp "$src/arch-packages.txt" "$arch/arch-packages.txt"
+(cd "$arch" && sha256sum --quiet -c SHA256SUMS)
+tar -C "$arch" --transform='s,^\.,arch-source,' -cf "$out/arch-source.tar" .
+(cd "$out" && sha256sum arch-source.tar > arch-source.tar.sha256)
 gzip -dc guest/spark.ext4.gz > "$stage/disk"
 debugfs -R 'cat /usr/share/sparkvm/debian-packages.tsv' "$stage/disk" > "$src/debian-packages.tsv"
 cmp "$src/debian-packages.tsv" "$src/sparkvm/guest/debian-packages.tsv"

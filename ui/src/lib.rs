@@ -33,7 +33,7 @@ enum Operation {
     Fork,
 }
 
-const DISTROS: [&str; 3] = ["ubuntu24", "debian13", "alpine322"];
+const DISTROS: [&str; 4] = ["ubuntu24", "debian13", "alpine322", "archarm"];
 struct Machine {
     distro: &'static str,
     status: Status,
@@ -198,7 +198,11 @@ impl SparkVM {
         let exists = self.vms.contains_key(&index);
         let vm = self.vms.get_mut(&id).unwrap();
         match action {
-            "new" => self.create(JsValue::UNDEFINED, DISTROS[index as usize]),
+            "new" => {
+                if let Some(distro) = DISTROS.get(index as usize) {
+                    self.create(JsValue::UNDEFINED, distro)
+                }
+            }
             "select" if exists => {
                 self.active = index;
                 select(index)
@@ -239,7 +243,9 @@ impl SparkVM {
     }
     pub fn event(&mut self, id: u32, kind: &str, value: JsValue, bytes: u32) {
         if kind == "restore" {
-            self.create(value, DISTROS[id as usize]);
+            if let Some(distro) = DISTROS.get(id as usize) {
+                self.create(value, distro);
+            }
             self.render();
             return;
         }
