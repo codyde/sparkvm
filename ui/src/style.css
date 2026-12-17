@@ -9,7 +9,7 @@ svg{width:17px;height:17px;stroke-width:1.8;flex:none}
 .spacer{flex:1}
 #app{display:flex;height:100dvh;min-height:540px}
 aside{width:258px;display:flex;flex-direction:column;flex:none;background:#f8f8f6;border-right:1px solid var(--line)}
-.brand,header,.storage,.actions,.title,.metrics,.metrics span,.bar,.local,.quick,#status,.empty,#snapshots>div{display:flex;align-items:center}
+.brand,header,.storage,.actions,.title,.metrics,.metrics span,.bar,.local,#status,.empty,#snapshots>div{display:flex;align-items:center}
 .brand,header{height:68px;flex:none;border-bottom:1px solid var(--line)}
 .brand{padding:0 23px;gap:7px;font-size:24px;font-weight:690;letter-spacing:-1px}
 .brand img{width:31px}
@@ -69,10 +69,6 @@ h1{font-size:30px;letter-spacing:-1.2px;font-weight:650}
 #panels{flex:1;position:relative;min-height:0}
 #panels>div{position:absolute;inset:22px 10px 15px 24px}
 .xterm-viewport{scrollbar-color:#46474b transparent;scrollbar-width:thin}
-.quick{gap:9px;margin-top:21px;color:var(--muted);font-size:13px;flex-wrap:wrap}
-.quick button{font:12px 'JetBrains Mono';height:29px;padding:0 10px;border-radius:6px;background:#f7f7f6;color:#4d4f54}
-.quick button:first-of-type{margin-left:5px}
-.quick button:hover{background:#ffeadf;color:#c6400e}
 dialog{border:none;border-radius:16px;max-width:min(90vw,420px);padding:28px;color:inherit}
 dialog::backdrop{background:#16171a66}
 dialog p{line-height:1.65;color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
@@ -95,14 +91,8 @@ dialog .actions{justify-content:end;margin-top:24px}
   .metrics>span+span{border:none;padding:0}
   .metrics>span:nth-child(3){display:none}
   #panels>div{inset:14px 3px 9px 12px}
-  .quick{font-size:0;gap:5px;margin-top:12px}
-  .quick svg,.quick button:last-child{display:none}
-  .quick button{padding:0 6px;font-size:11px}
 }
 .hero #app{min-height:0;background:#191a1c}
 .hero aside,.hero header,.hero .title,.hero .metrics,.hero #agent,.hero .bar{display:none}
 .hero section{padding:0}
 .hero .console{border-radius:0;box-shadow:none;position:static}
-.hero .quick{margin:0;padding:10px 14px;background:#232427;color:#acaeb1;font-size:0;flex-wrap:nowrap;overflow:auto}
-.hero .quick button{background:#323337;color:#e6e6e7;border-color:#48494d}
-.hero .quick button:hover{color:#ff915d;border-color:#ff915d}

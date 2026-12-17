@@ -3,10 +3,10 @@ import { FitAddon } from '@xterm/addon-fit'
 import { SerializeAddon } from '@xterm/addon-serialize'
 import { get, set, keys, del } from 'idb-keyval'
 import { createIcons, Box, Camera, Plus, Pause, Play, GitFork, Trash2, Cpu, MemoryStick,
-  Clock3, Zap, Terminal, Maximize, Minimize, Eraser, HardDrive, Menu, X, Info, ChevronRight, Command, Layers } from 'lucide'
+  Clock3, Zap, Terminal, Maximize, Minimize, Eraser, HardDrive, Menu, X, Info, ChevronRight, Layers } from 'lucide'
 
 const icons = { Box, Camera, Plus, Pause, Play, GitFork, Trash2, Cpu, MemoryStick,
-  Clock3, Zap, Terminal, Maximize, Minimize, Eraser, HardDrive, Menu, X, Info, ChevronRight, Command, Layers }
+  Clock3, Zap, Terminal, Maximize, Minimize, Eraser, HardDrive, Menu, X, Info, ChevronRight, Layers }
 const $ = selector => document.querySelector(selector)
 const handles = new Map()
 const embedded = window !== parent && new URLSearchParams(location.search).has('hero')
@@ -23,9 +23,8 @@ export function refresh(status, busy) {
   $('#agent code').textContent = machine ? `sparkvm ssh ${server}${machine}` : ''
   $('#status').className = status
   if (embedded) parent.postMessage({status},location.origin)
-  for (const button of document.querySelectorAll('main .actions button, .quick button')) {
-    button.disabled = busy || (button.id !== 'remove' && status !== 'Running' &&
-      !(status === 'Paused' && !button.closest('.quick')))
+  for (const button of document.querySelectorAll('main .actions button')) {
+    button.disabled = busy || (button.id !== 'remove' && status !== 'Running' && status !== 'Paused')
   }
   createIcons({icons})
 }
@@ -162,8 +161,7 @@ export function bind(runtime) {
       if (await dialog('Delete snapshot?', el.parentElement.textContent, 'Delete')) app.action('delete', +drop)
       return
     }
-    if (el.closest('.quick')) app.input(active, el.textContent + '\r')
-    else switch(el.id) {
+    switch(el.id) {
       case 'menu': return document.body.classList.add('open')
       case 'close': return document.body.classList.remove('open')
       case 'clear': term.clear(); break
