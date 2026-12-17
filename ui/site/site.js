@@ -1,6 +1,8 @@
 import {picker,images} from '../src/distro.js'
 const dialog = document.querySelector('dialog')
 const guest = dialog.querySelector('iframe')
+const wordmark = document.querySelector('.workspace-brand')
+wordmark.append(document.querySelector('.brand svg').cloneNode(true),'sparkvm')
 const distro = document.querySelector('#distro')
 const update = picker(distro,false,index=>guest.contentWindow.postMessage({switchTo:index},location.origin))
 update(images[0].id)

@@ -105,7 +105,6 @@ impl SparkVM {
         let vm = &self.vms[&self.active];
         let name = format!("spark-{:02}", self.active);
         html("name", &name);
-        html("crumb", &name);
         html("count", &self.vms.len().to_string());
         html("machines",&self.vms.iter().map(|(&id,m)|{
             let class=if id==self.active {"selected"}else{""};

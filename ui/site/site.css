@@ -71,8 +71,23 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;flex-wrap:wrap}
 dialog{border:none;border-radius:7px;background:#fff;width:min(1450px,96vw);height:94dvh;max-width:none;max-height:none;padding:0;overflow:hidden}
 dialog::backdrop{background:#1b1916c9}
 .toolbar{background:#232427;color:var(--paper);height:48px;font-size:14px;padding:0 12px 0 20px;gap:16px}
+@media(prefers-reduced-motion:no-preference){
+  .toolbar{transition:background-color .32s,color .32s}
+  dialog:modal .workspace-brand{animation:brand-in .35s ease-out}
+  @keyframes brand-in{from{opacity:0;translate:-12px 0}}
+}
 .toolbar strong{margin-right:auto;font:14px var(--mono);color:#ff915d}
 iframe{display:block;border:none;width:100%;height:calc(100% - 48px)}
+.toolbar .workspace-brand{display:none}
+dialog:modal{background:var(--paper);box-shadow:0 22px 72px #20160d55;border-radius:12px}
+dialog:modal .toolbar{background:var(--orange);color:var(--ink);gap:12px}
+dialog:modal .workspace-brand{display:flex;align-items:center;gap:4px;font:750 25px/1 var(--sans);letter-spacing:-.065em;color:var(--ink)}
+.workspace-brand svg{width:25px;height:28px}
+dialog:modal .toolbar #distro{margin:0;background:var(--ink);color:var(--paper);border:0}
+dialog:modal #state{display:none}
+dialog:modal #minimize{min-height:32px;border:1px solid #1b191663;border-radius:5px}
+@media(max-width:760px){dialog:modal{border-radius:0}dialog:modal .toolbar{gap:6px}dialog:modal #distro span{display:none}}
+@media(max-width:450px){dialog:modal .workspace-brand{font-size:0}dialog:modal #distro{font-size:12px;gap:5px}}
 @media(max-width:950px){
   nav{gap:18px}.launch{gap:16px}.launch .button{padding:13px;gap:10px}
   .hero p{font-size:18px}.layers{gap:18px}

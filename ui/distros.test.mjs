@@ -13,7 +13,7 @@ const shell = async (command, result) => {
 }
 const ready = async name => {
   await page.locator('#distro').filter({hasText:name}).waitFor()
-  await page.locator('#state.Running').waitFor({timeout:120000})
+  await page.locator('#state.Running').waitFor({state:'attached',timeout:120000})
 }
 try {
   await page.goto(process.env.URL || 'http://127.0.0.1:8624')

@@ -11,6 +11,7 @@ const icons = { Box, Camera, Plus, Pause, Play, GitFork, Trash2, Cpu, MemoryStic
 const $ = selector => document.querySelector(selector)
 const handles = new Map()
 const embedded = window !== parent && new URLSearchParams(location.search).has('hero')
+document.body.classList.toggle('embedded',embedded)
 if (embedded) document.body.classList.toggle('hero', !frameElement?.closest('dialog:modal'))
 let app, active, timer
 
