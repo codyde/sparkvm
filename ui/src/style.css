@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{font:14px 'Inter Variable',sans-serif;color:#24252a;--line:#e6e5e2;--muted:#71747b;--accent:#ef521d}
+:root{--paper:#fffbf1;--ink:#1b1916;--accent:#ff5c23;--line:#d2c9bb;--muted:#675d51;--mono:Menlo,Consolas,"Liberation Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font:14px var(--sans);color:var(--ink);background:var(--paper)}
 body,h1,h2,h3{margin:0}
 button{font:inherit;font-weight:530;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:white;border-radius:8px;height:36px;padding:0 13px;white-space:nowrap;transition:background .12s}
 button:hover{background:#f3f3f1}
@@ -32,7 +32,6 @@ h3 span{display:inline-block;background:#eaeae7;min-width:18px;text-align:center
 .empty,#snapshots button{font-size:13px;color:var(--muted)}
 #snapshots button[data-delete]{width:30px;padding:6px}
 #snapshots button[data-delete] svg{width:14px}
-.landscape{margin-top:auto;background:url('/valley.svg') center bottom/100% auto no-repeat;height:165px}
 .storage{gap:12px;padding:21px 25px;border-top:1px solid var(--line);font-size:13px;font-weight:550}
 .storage svg{color:var(--muted);width:19px;height:19px}
 small{display:block;font-size:12px;font-weight:420;color:var(--muted);margin-top:4px}
@@ -98,3 +97,39 @@ dialog .actions{justify-content:end;margin-top:24px}
 .hero .console{border-radius:0;box-shadow:none;position:static}
 .credits{padding:10px 16px;font-size:12px;color:#574f46;text-align:center}
 .credits a{color:inherit}
+aside{background:#f7f1e4;width:244px}
+.brand{font:750 29px var(--sans);letter-spacing:-.065em;background:var(--accent)}
+.brand img{filter:brightness(0);width:27px}
+.inventory{padding:24px 18px;flex:1}
+.credits{font:11px var(--mono);padding:16px 8px}
+.storage{padding:18px 20px}
+button,#new,#ssh,dialog button:last-child{border-radius:4px;box-shadow:none;font-weight:600}
+button{background:transparent;color:var(--ink)}
+button:hover,.inventory button:not(#new,.distro-menu button):hover{background:#eae2d3}
+#new,#ssh,dialog button:last-child{background:var(--ink);border:1px solid var(--ink);color:var(--paper)}
+#new svg{color:#ff915d}
+#new:hover,#ssh:hover,dialog button:last-child:hover{background:#392e24}
+.inventory button.selected:not(#new){background:#ffddc8;color:var(--ink);box-shadow:inset 3px 0 var(--accent)}
+h3{font:600 12px var(--mono);letter-spacing:.08em;color:var(--muted);margin:30px 0 10px}
+h3 span{background:none;color:var(--ink);padding:0}
+#machines button,#snapshots button,.empty,.metrics,#status,.bar,.local,small{font-family:var(--mono)}
+h1{font-weight:750;letter-spacing:-.055em;font-size:clamp(26px,3vw,42px)}
+#status{background:transparent;padding:0;margin-left:14px;font-weight:400}
+#menu{margin-right:12px;padding:6px;height:32px}
+.metrics{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px;margin:15px 0 18px;gap:14px}
+.metrics>span+span{padding-left:14px}
+.console{border-radius:10px;box-shadow:4px 5px 0 #27190d26}
+.bar{color:var(--paper)}
+.local{font-size:12px;color:#cec9c0}
+.embedded .local{font-size:0;gap:0}
+.embedded .local img{display:none}
+dialog{background:var(--paper);border-radius:9px}
+@media(min-width:981px){.embedded .brand{display:none}}
+@media(max-width:670px){
+  .metrics{font-size:11px;gap:8px;padding-top:10px;margin:12px 0}
+  .metrics>span+span{padding-left:0}
+  .local{font-size:10px}
+  .local img,.bar>svg{display:none}
+  .bar{gap:4px;padding:0 8px}
+}
+@media(max-width:410px){.metrics>span:nth-child(4){display:none}.bar .local{font-size:0}}

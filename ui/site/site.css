@@ -2,6 +2,7 @@
 html{--ink:#1b1916;--paper:#fffbf1;--orange:#ff5c23;--line:#d2c9bb;--mono:Menlo,Consolas,"Liberation Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font:16px/1.5 var(--sans);background:var(--paper)}
 body,h1,h2,h3,figure,p{margin:0}
 body:has(dialog:modal){overflow:hidden}
+body::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;background:#1b1916c9;opacity:0}
 .wrap{width:min(90%,1250px);margin:auto}
 a{color:inherit;text-underline-offset:4px}
 nav a,header a,footer a,.launch a{text-decoration:none}
@@ -25,7 +26,15 @@ h1{font-size:clamp(48px,6.28vw,95px);letter-spacing:-.055em;line-height:.99}
 .launch .prompt{color:#ff8a4c;font:600 17px var(--mono)}
 dialog:not(:modal){position:relative;margin:0;width:100%;height:clamp(350px,33vw,460px);border-radius:12px;box-shadow:0 20px 45px #55200740,6px 7px 0 #27190d36;background:#191a1c}
 .hero.wide{grid-template-columns:100%}
-.hero.wide>div{display:none}
+.hero.wide>div{position:absolute;visibility:hidden;width:min(43.2vw,600px)}
+.hero:has(dialog:modal)::after{content:'';height:clamp(350px,33vw,460px)}
+.hero.wide:has(dialog:modal)::after{height:clamp(400px,65dvh,740px)}
+@media(prefers-reduced-motion:no-preference){
+  dialog:modal::backdrop{animation:shade .42s ease-out}
+  @keyframes shade{from{background:transparent}}
+  .hero.wide>div{animation:retreat .2s ease-in both}
+  @keyframes retreat{from{opacity:1;visibility:visible}to{opacity:0;translate:-22px 0;visibility:hidden}}
+}
 .hero.wide dialog:not(:modal){height:clamp(400px,65dvh,740px)}
 dialog:not(:modal) #minimize,dialog:modal [data-boot],dialog:modal #expand-hero{display:none}
 #state{font:12px var(--mono);display:flex;align-items:center;gap:7px}
@@ -62,8 +71,23 @@ footer{border-top:1px solid var(--line);padding:28px 0 42px;flex-wrap:wrap}
 dialog{border:none;border-radius:7px;background:#fff;width:min(1450px,96vw);height:94dvh;max-width:none;max-height:none;padding:0;overflow:hidden}
 dialog::backdrop{background:#1b1916c9}
 .toolbar{background:#232427;color:var(--paper);height:48px;font-size:14px;padding:0 12px 0 20px;gap:16px}
+@media(prefers-reduced-motion:no-preference){
+  .toolbar{transition:background-color .32s,color .32s}
+  dialog:modal .workspace-brand{animation:brand-in .35s ease-out}
+  @keyframes brand-in{from{opacity:0;translate:-12px 0}}
+}
 .toolbar strong{margin-right:auto;font:14px var(--mono);color:#ff915d}
 iframe{display:block;border:none;width:100%;height:calc(100% - 48px)}
+.toolbar .workspace-brand{display:none}
+dialog:modal{background:var(--paper);box-shadow:0 22px 72px #20160d55;border-radius:12px}
+dialog:modal .toolbar{background:var(--orange);color:var(--ink);gap:12px}
+dialog:modal .workspace-brand{display:flex;align-items:center;gap:4px;font:750 25px/1 var(--sans);letter-spacing:-.065em;color:var(--ink)}
+.workspace-brand svg{width:25px;height:28px}
+dialog:modal .toolbar #distro{margin:0;background:var(--ink);color:var(--paper);border:0}
+dialog:modal #state{display:none}
+dialog:modal #minimize{min-height:32px;border:1px solid #1b191663;border-radius:5px}
+@media(max-width:760px){dialog:modal{border-radius:0}dialog:modal .toolbar{gap:6px}dialog:modal #distro span{display:none}}
+@media(max-width:450px){dialog:modal .workspace-brand{font-size:0}dialog:modal #distro{font-size:12px;gap:5px}}
 @media(max-width:950px){
   nav{gap:18px}.launch{gap:16px}.launch .button{padding:13px;gap:10px}
   .hero p{font-size:18px}.layers{gap:18px}
@@ -75,7 +99,8 @@ iframe{display:block;border:none;width:100%;height:calc(100% - 48px)}
   .hero{padding:38px 0 30px}
   h1{font-size:clamp(42px,13vw,76px)}
   .hero p{margin:16px 0 22px}
-  dialog:not(:modal){height:320px}
+  dialog:not(:modal),.hero:has(dialog:modal)::after{height:320px}
+  .hero.wide>div{width:90vw}
   h2{margin-bottom:22px}
   .cmd{padding-left:12px}code{font-size:13px}
   article p{max-width:100%}article{gap:18px}
