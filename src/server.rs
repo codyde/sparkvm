@@ -47,11 +47,14 @@ struct Registry {
 struct App {
     ports: Vec<u16>,
     network: Arc<tokio::sync::Semaphore>,
-    disk: Bytes,
-    etag: String,
+    disks: HashMap<&'static str, Disk>,
     origin: String,
     local: bool,
     registry: Mutex<Registry>,
+}
+struct Disk {
+    gzip: &'static [u8],
+    data: tokio::sync::OnceCell<(Bytes, String)>,
 }
 type Shared = Arc<App>;
 fn random_id() -> String {
@@ -67,9 +70,28 @@ pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
         url.origin().ascii_serialization() == origin && (local || url.scheme() == "https"),
         "Use an HTTPS origin without a path"
     );
-    let mut disk = Vec::new();
-    GzDecoder::new(&include_bytes!("../guest/spark.ext4.gz")[..]).read_to_end(&mut disk)?;
-    let etag = format!("\"{:x}\"", Sha256::digest(&disk));
+    let disks = [
+        (
+            "/ubuntu.ext4",
+            &include_bytes!("../guest/ubuntu.ext4.gz")[..],
+        ),
+        ("/spark.ext4", &include_bytes!("../guest/spark.ext4.gz")[..]),
+        (
+            "/alpine.ext4",
+            &include_bytes!("../guest/alpine.ext4.gz")[..],
+        ),
+    ]
+    .into_iter()
+    .map(|(path, gzip)| {
+        (
+            path,
+            Disk {
+                gzip,
+                data: Default::default(),
+            },
+        )
+    })
+    .collect();
     let state = Arc::new(App {
         ports: std::env::var("SPARKVM_TCP_PORTS")
             .unwrap_or_default()
@@ -79,8 +101,7 @@ pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
             .map(str::parse)
             .collect::<Result<_, _>>()?,
         network: Arc::new(tokio::sync::Semaphore::new(128)),
-        disk: disk.into(),
-        etag,
+        disks,
         origin: origin.clone(),
         local,
         registry: Mutex::default(),
@@ -89,6 +110,8 @@ pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
         .route("/download/sparkvm", get(download))
         .route("/health", get(|| async { "ok" }))
         .route("/spark.ext4", get(disk_range))
+        .route("/ubuntu.ext4", get(disk_range))
+        .route("/alpine.ext4", get(disk_range))
         .route("/register", get(register))
         .route("/stream/{ticket}", get(attach))
         .route("/ssh/{machine}", get(ssh))
@@ -146,8 +169,26 @@ async fn web(uri: Uri) -> HttpResult {
     )
         .into_response())
 }
-async fn disk_range(State(app): State<Shared>, headers: HeaderMap) -> HttpResult {
-    let size = app.disk.len();
+async fn disk_range(State(app): State<Shared>, uri: Uri, headers: HeaderMap) -> HttpResult {
+    let image = app.disks.get(uri.path()).ok_or(StatusCode::NOT_FOUND)?;
+    // Inflate only the requested distribution, once, off the relay's async threads.
+    let (disk, etag) = image
+        .data
+        .get_or_try_init(|| async {
+            let gzip = image.gzip;
+            tokio::task::spawn_blocking(move || {
+                let mut data = Vec::new();
+                GzDecoder::new(gzip)
+                    .read_to_end(&mut data)
+                    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+                let etag = format!("\"{:x}\"", Sha256::digest(&data));
+                Ok::<_, StatusCode>((Bytes::from(data), etag))
+            })
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        })
+        .await?;
+    let size = disk.len();
     let mut response = if let Some(range) = headers.get(header::RANGE) {
         let bad = StatusCode::RANGE_NOT_SATISFIABLE;
         let (a, b) = range
@@ -164,15 +205,15 @@ async fn disk_range(State(app): State<Shared>, headers: HeaderMap) -> HttpResult
         (
             StatusCode::PARTIAL_CONTENT,
             [(header::CONTENT_RANGE, format!("bytes {start}-{end}/{size}"))],
-            app.disk.slice(start..=end),
+            disk.slice(start..=end),
         )
             .into_response()
     } else {
-        app.disk.clone().into_response()
+        disk.clone().into_response()
     };
     response
         .headers_mut()
-        .insert(header::ETAG, app.etag.parse().unwrap());
+        .insert(header::ETAG, etag.parse().unwrap());
     response
         .headers_mut()
         .insert(header::ACCEPT_RANGES, "bytes".parse().unwrap());

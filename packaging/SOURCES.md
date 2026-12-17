@@ -1,4 +1,4 @@
-# SparkVM 0.1.0 corresponding source
+# SparkVM 0.2.0 corresponding source
 
 Verify with `sha256sum -c SHA256SUMS` inside the extracted directory. `REVISION`
 identifies the SparkVM checkout. The tar is uncompressed because the large
@@ -7,6 +7,12 @@ source packages inside are already compressed.
 - `sparkvm/` contains the host and web source, lockfiles, licenses, Dockerfile
   and guest configuration. Follow its README for build prerequisites and run
   `make build` there. Normal builds fetch toolchains and package dependencies.
+- `ubuntu-packages.tsv` and `ubuntu/` follow the Debian layout below,
+  using Ubuntu 24.04 LTS sources and the Dockerfile's `ubuntu` stage.
+- `alpine-packages.tsv` identifies Alpine packages by version, origin,
+  aports commit and license. `alpine/` contains the corresponding APKBUILDs,
+  patches and distfiles. On Alpine 3.22 aarch64 use `abuild -r` with SRCDEST
+  pointing to the extracted package directory for each recipe.
 - `debian-packages.tsv` records binary package/version and Debian source
   package/version for each installed package. `debian/` contains the `.dsc`,
   original sources and Debian changes. From a package directory run

@@ -1,4 +1,5 @@
 import { Terminal as Xterm } from '@xterm/xterm'
+import {images,logo,picker} from './distro.js'
 import { FitAddon } from '@xterm/addon-fit'
 import { SerializeAddon } from '@xterm/addon-serialize'
 import { get, set, keys, del } from 'idb-keyval'
@@ -22,7 +23,14 @@ export function refresh(status, busy) {
   const server = location.origin === 'https://sparkvm.up.railway.app' ? '' : `--server ${location.origin} `
   $('#agent code').textContent = machine ? `sparkvm ssh ${server}${machine}` : ''
   $('#status').className = status
-  if (embedded) parent.postMessage({status},location.origin)
+  const image = handles.get(active).image
+  $('.local').innerHTML = `${logo(image)}${image.name} ${image.version} · ARM64`
+  for (const row of document.querySelectorAll('[data-machine]')) {
+    const guest = handles.get(+row.dataset.machine).image
+    row.firstElementChild.outerHTML = logo(guest)
+    row.title = guest.name
+  }
+  if (embedded) parent.postMessage({status,distro:image.id},location.origin)
   for (const button of document.querySelectorAll('main .actions button')) {
     button.disabled = busy || (button.id !== 'remove' && status !== 'Running' && status !== 'Paused')
   }
@@ -35,7 +43,8 @@ export function notify(text) {
   timer = setTimeout(() => $('#notice').hidden = true, 4000)
 }
 
-export function spawn(id, capture) {
+export function spawn(id, capture, distro) {
+  const image = images.find(i=>i.id===distro)
   const worker = new Worker(new URL('./arm64.worker.js', import.meta.url), {type:'module'})
   const panel = $('#panels').appendChild(document.createElement('div'))
   const term = new Xterm({
@@ -49,14 +58,14 @@ export function spawn(id, capture) {
   term.loadAddon(serialize)
   term.open(panel)
   term.onData(data => app.input(id, data))
-  term.write(capture ? 'Restoring machine…' : 'Booting SparkVM · Debian 13 ARM64…\r\n')
+  term.write(capture ? 'Restoring machine…' : `Booting SparkVM · ${image.name} ${image.version} ARM64…\r\n`)
   const fail = message => {
     clearTimeout(timeout)
     worker.terminate()
     app.event(id, 'error', message, 0)
   }
   const timeout = setTimeout(() => fail('Linux startup timed out'), 180000)
-  handles.set(id, { worker, term, fit, panel, timeout })
+  handles.set(id, { worker, term, fit, panel, timeout, image })
   term.onResize(({cols, rows}) => send(id,'resize',{cols,rows}))
   const decoder = new TextDecoder()
   worker.onerror = e => fail(e.message || 'Worker failed')
@@ -93,7 +102,7 @@ export function spawn(id, capture) {
       app.event(id, type, {state:value,screen}, value.byteLength)
     } else app.event(id, type, value, 0)
   }
-  worker.postMessage({type:'boot',value:capture?.state},capture ? [capture.state] : [])
+  worker.postMessage({type:'boot',value:{state:capture?.state,disk:image.disk}},capture ? [capture.state] : [])
 }
 export function booted(id) { clearTimeout(handles.get(id).timeout) }
 export function send(id, type, value) { handles.get(id).worker.postMessage({type,value}) }
@@ -131,7 +140,9 @@ export async function load(key) {
   try {
     const capture = await get(key)
     if (!capture) throw Error()
-    app.event(0,'restore',capture,0)
+    const index = images.findIndex(i=>key.startsWith(i.id+':'))
+    if (index<0) throw Error()
+    app.event(index,'restore',capture,0)
   } catch { notify('Snapshot unavailable') }
 }
 export async function remove(key) {
@@ -150,9 +161,21 @@ function dialog(title, description, action = 'Got it') {
 }
 export function bind(runtime) {
   app = runtime
+  picker($('#new'),true,index=>app.action('new',index))
+  if (embedded) window.addEventListener('message',event=>{
+    const index = event.data?.switchTo
+    if (event.source!==parent || event.origin!==location.origin || !Number.isInteger(index) || !images[index]) return
+    const existing = [...handles].find(([,handle])=>handle.image===images[index])
+    if (handles.get(active).image!==images[index]) {
+      if (existing) app.action('select',existing[0])
+      else app.action('new',index)
+    }
+    handles.get(active).term.focus()
+  })
   $('#app').onclick = async e => {
     const el = e.target.closest('button')
     if (!el) return
+    if (el.id==='new' || el.closest('.distro-menu')) return
     const {machine,load,delete:drop} = el.dataset
     const {term} = handles.get(active)
     if (machine) return app.action('select', +machine)
@@ -187,7 +210,7 @@ export function bind(runtime) {
         createIcons({icons})
         break
       }
-      case 'info': return dialog('SparkVM', 'Debian 13 ARM64 runs in this tab. Choose Enable SSH and run the displayed command with the sparkvm CLI. Check the fingerprint before granting access. Save a snapshot before closing the tab.')
+      case 'info': return dialog('SparkVM', `${handles.get(active).image.name} ARM64 runs in this tab. Choose Enable SSH and run the displayed command with the sparkvm CLI. Check the fingerprint before granting access. Save a snapshot before closing the tab.`)
       case 'remove':
         if (await dialog(`Delete ${$('#name').textContent}?`, 'Unsaved state will be lost. Saved snapshots will remain in this browser.', 'Delete')) app.action('remove',0)
         return

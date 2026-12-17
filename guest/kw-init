@@ -6,7 +6,8 @@ hostname sparkvm
 /usr/lib/kw/net background
 mkdir -p /work
 cd /work
-printf '\033[2J\033[H\033[1;38;5;209mSparkVM\033[0m  ·  Debian %s  ·  %s\n\n' "$(cat /etc/debian_version)" "$(uname -m)"
+. /etc/os-release
+printf '\033[2J\033[H\033[1;38;5;209mSparkVM\033[0m  ·  %s  ·  %s\n\n' "$PRETTY_NAME" "$(uname -m)"
 printf 'Try \033[1muname -a\033[0m or \033[1mpython3 --version\033[0m\n\n'
 export PS1='\[\e[32m\]\u@\h\[\e[0m\]:\w # '
 /usr/bin/kwbox tty serve &

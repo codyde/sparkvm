@@ -135,9 +135,9 @@ async function diskRead(read) {
   }
 }
 
-async function boot(state) {
+async function boot({state, disk}) {
   const restore = state && decodeSnapshot(new Uint8Array(state))
-  const distro = await diskRead(()=>openDistroDisk('/spark.ext4'))
+  const distro = await diskRead(()=>openDistroDisk(disk))
   const read = distro.read.bind(distro)
   distro.read = (offset, buffers) => diskRead(()=>read(offset, buffers))
   vm = await createKernel({kernel, distro, memoryMiB:1024, net, restore})

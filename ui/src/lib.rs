@@ -5,7 +5,7 @@ use wasm_bindgen::prelude::*;
 // Keep large emulator buffers in the browser; Rust passes ownership by handle.
 #[wasm_bindgen(raw_module = "../bridge.js")]
 extern "C" {
-    fn spawn(id: u32, capture: JsValue);
+    fn spawn(id: u32, capture: JsValue, distro: &str);
     fn select(id: u32);
     fn destroy(id: u32);
     fn booted(id: u32);
@@ -33,7 +33,9 @@ enum Operation {
     Fork,
 }
 
+const DISTROS: [&str; 3] = ["ubuntu24", "debian13", "alpine322"];
 struct Machine {
+    distro: &'static str,
     status: Status,
     pending: Option<Operation>,
     boot_log: String,
@@ -42,8 +44,9 @@ struct Machine {
     startup: u64,
 }
 impl Machine {
-    fn new(now: f64) -> Self {
+    fn new(now: f64, distro: &'static str) -> Self {
         Self {
+            distro,
             status: Status::Starting,
             pending: None,
             boot_log: String::new(),
@@ -90,11 +93,12 @@ pub struct SparkVM {
 }
 
 impl SparkVM {
-    fn create(&mut self, capture: JsValue) {
+    fn create(&mut self, capture: JsValue, distro: &'static str) {
         self.next += 1;
         self.active = self.next;
-        self.vms.insert(self.active, Machine::new(Date::now()));
-        spawn(self.active, capture);
+        self.vms
+            .insert(self.active, Machine::new(Date::now(), distro));
+        spawn(self.active, capture, distro);
         select(self.active);
     }
     fn render(&self) {
@@ -169,7 +173,7 @@ impl SparkVM {
     #[wasm_bindgen(constructor)]
     pub fn new() -> Self {
         let mut app = Self::default();
-        app.create(JsValue::UNDEFINED);
+        app.create(JsValue::UNDEFINED, DISTROS[0]);
         app.render();
         app
     }
@@ -184,7 +188,7 @@ impl SparkVM {
         self.snapshots = keys
             .iter()
             .filter_map(|k| k.as_string())
-            .filter(|k| k.starts_with("debian13:"))
+            .filter(|k| k.split_once(':').is_some_and(|(d, _)| DISTROS.contains(&d)))
             .rev()
             .collect();
         self.render();
@@ -194,7 +198,7 @@ impl SparkVM {
         let exists = self.vms.contains_key(&index);
         let vm = self.vms.get_mut(&id).unwrap();
         match action {
-            "new" => self.create(JsValue::UNDEFINED),
+            "new" => self.create(JsValue::UNDEFINED, DISTROS[index as usize]),
             "select" if exists => {
                 self.active = index;
                 select(index)
@@ -206,7 +210,7 @@ impl SparkVM {
                     self.active = last;
                     select(last)
                 } else {
-                    self.create(JsValue::UNDEFINED)
+                    self.create(JsValue::UNDEFINED, DISTROS[0])
                 }
             }
             "load" | "delete" => {
@@ -235,7 +239,7 @@ impl SparkVM {
     }
     pub fn event(&mut self, id: u32, kind: &str, value: JsValue, bytes: u32) {
         if kind == "restore" {
-            self.create(value);
+            self.create(value, DISTROS[id as usize]);
             self.render();
             return;
         }
@@ -290,11 +294,12 @@ impl SparkVM {
             }
             "capture" => match vm.pending.take() {
                 Some(Operation::Snapshot) => save(
-                    &format!("debian13:{id}:{}:{bytes}", Date::now() as u64),
+                    &format!("{}:{id}:{}:{bytes}", vm.distro, Date::now() as u64),
                     value,
                 ),
                 Some(Operation::Fork) => {
-                    self.create(value);
+                    let distro = vm.distro;
+                    self.create(value, distro);
                     notify(&format!("Forked spark-{id:02} · guest hostname preserved"));
                 }
                 _ => return,

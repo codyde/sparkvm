@@ -7,11 +7,12 @@ replace the terms of the components distributed with it.
 SparkVM uses unkernel by Pooya Parsa (Copyright 2026 Pooya Parsa) for the
 WebAssembly Linux kernel, ARM64 execution, JavaScript SDK and snapshot engine.
 Its Linux port builds on linux-wasm by Joel Severin. The guest userspace
-comes from Debian. We thank the Linux, Debian and BusyBox contributors.
+comes from Ubuntu, Debian and Alpine Linux. We thank their contributors
+and those of Linux and BusyBox.
 
 The fork-and-restore workflow and visual design were inspired by flintvm
 (Copyright 2026 the flint authors, Apache-2.0). SparkVM uses unkernel in
 the browser rather than flintvm's Hypervisor.framework VMM.
 
 See THIRD_PARTY.md, the site's /licenses.txt or `sparkvm licenses` for
-component sources and terms. Debian package notices are inside the VM.
+component sources and terms. Guest inventories are in /usr/share/sparkvm.

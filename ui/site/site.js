@@ -1,5 +1,9 @@
+import {picker,images} from '../src/distro.js'
 const dialog = document.querySelector('dialog')
 const guest = dialog.querySelector('iframe')
+const distro = document.querySelector('#distro')
+const update = picker(distro,false,index=>guest.contentWindow.postMessage({switchTo:index},location.origin))
+update(images[0].id)
 const expand = document.querySelector('#expand-hero')
 expand.onclick = () => {
   const wide = dialog.parentElement.classList.toggle('wide')
@@ -19,6 +23,8 @@ function layout() {
 guest.addEventListener('load', layout)
 window.addEventListener('message', event => {
   if (event.source !== guest.contentWindow || event.origin !== location.origin || !event.data?.status) return
+  distro.disabled = false
+  update(event.data.distro)
   const state = document.querySelector('#state')
   state.textContent = event.data.status
   state.className = event.data.status

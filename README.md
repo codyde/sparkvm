@@ -6,14 +6,14 @@ and fork-and-restore workflow. SparkVM's original code is licensed under
 [Apache-2.0](LICENSE). See [NOTICE](NOTICE), [upstream credits and sources](THIRD_PARTY.md)
 and `sparkvm licenses` for the separate licenses of bundled components.
 
-[Download corresponding source](https://github.com/codyde/sparkvm/releases/download/v0.1.0/sparkvm-source.tar)
+[Download corresponding source](https://github.com/codyde/sparkvm/releases/download/v0.2.0/sparkvm-source.tar)
 · [Source guide](packaging/SOURCES.md)
 
 For releases, run `bash scripts/package-source.sh /path/to/output` on Linux
 from a clean, committed tree with the release disk built. This requires
 Python 3.11+, debugfs, Git, Cargo, curl and GNU tar. Upload the tar and
-checksum alongside the executable. Refresh `guest/debian-packages.tsv` from
-the disk and review upstream pins when updating the guest or runtime.
+checksum alongside the executable. Refresh `guest/*-packages.tsv` from
+the disks and review upstream pins when updating the guests or runtime.
 
 One Rust executable serves a browser-based ARM64 Linux workspace and connects an OpenSSH client to the running guest. The browser runs the kernel and guest programs. The server delivers the UI and disk, relays SSH over WebSockets, and forwards outbound TCP traffic.
 
@@ -75,7 +75,8 @@ sparkvm ssh --server https://your.domain <machine-id> 'uname -m'
 
 ## Session model
 
-- The bundled image is Debian 13 ARM64 with glibc, Bash, Git, Python 3, curl and OpenSSH. Each guest has 1 GiB of virtual RAM. [unkernel](https://github.com/pithings/unkernel) runs Linux in WebAssembly and emulates ARM64 userspace. The guest filesystem changes are private to its browser worker. Earlier Alpine snapshots remain in IndexedDB but are incompatible with the Debian disk and hidden in this build.
+- Ubuntu 24.04 LTS starts automatically. Pick Debian 13 or Alpine 3.22 in the terminal toolbar to start or revisit a VM. **New machine** always creates a fresh VM. Forks and snapshots keep the original distribution.
+- Each ARM64 guest has 1 GiB of virtual RAM, Bash, Git, Python 3, curl and OpenSSH. Ubuntu and Debian use glibc (`apt update` before installing packages); Alpine uses musl and `apk`. [unkernel](https://github.com/pithings/unkernel) runs Linux in WebAssembly and emulates ARM64 userspace. Guest filesystem changes are private to each browser worker.
 - The site is public when deployed. Visitors start their own machines; no public list of VMs exists. On **Enable SSH** the worker registers a random temporary ID. The first approved public key receives root access for that registration; a different key is rejected. Disconnect and re-enable to change keys. SSH terminates in the guest. The CLI pins the host key supplied by the browser over the trusted server connection.
 - Keep the tab open and running. Browser suspension, closing the tab, a server restart or connection loss can interrupt SSH. Use **Snapshot** to save state to IndexedDB before closing. Opening a snapshot or fork requires a new SSH registration. Snapshots stay on the original browser origin and may depend on the exact image and kernel build.
 - DNS returns public IPv4 addresses. Local servers support public TCP; hosted servers allow ports 80 and 443 plus any additional ports set in `SPARKVM_TCP_PORTS` (e.g. `8080,8443`). All modes block private and special-use networks and SMTP ports 25, 465 and 587. General UDP, IPv6 and ICMP ping are unavailable. The relay is shared by visitors, with a 128-operation limit and a two-minute idle timeout.
@@ -88,7 +89,7 @@ For a Linux x86-64 container image:
 docker build -t sparkvm .
 ```
 
-For a native executable, use recent Rust with rustup, Docker BuildKit with ARM64 emulation for packaging the Debian disk, Make, Node 24+ and npm:
+For a native executable, use recent Rust with rustup, Docker BuildKit with ARM64 emulation for packaging the guest disks, Make, Node 24+ and npm:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -96,6 +97,6 @@ cargo install wasm-bindgen-cli --version 0.2.126 --locked
 make install
 ```
 
-The build embeds `ui/dist` and `guest/spark.ext4.gz` in `target/release/sparkvm`. Add `~/.local/bin` to PATH. Only the binary is needed on other compatible machines. See `ui/package-lock.json` and `Cargo.lock` for dependencies; the Linux kernel and Debian packages carry their respective upstream licenses.
+The build embeds `ui/dist` and `guest/*.ext4.gz` in `target/release/sparkvm`. Add `~/.local/bin` to PATH. Only the binary is needed on other compatible machines. The server decompresses each distribution on first use. See `ui/package-lock.json` and `Cargo.lock` for dependencies; the Linux kernel and guest packages carry their respective upstream licenses.
 
 With `sparkvm run` active, run `CHROMIUM=/usr/bin/chromium make test`. Set `URL=https://your.domain` to test a hosted deployment instead. The browser test generates an isolated temporary identity, checks the fingerprint, runs Python through SSH, reads its file in the browser and tests reconnect and disconnect.

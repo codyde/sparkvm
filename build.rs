@@ -3,11 +3,16 @@ use std::{env, fs, path::PathBuf};
 fn main() {
     println!("cargo:rerun-if-changed=ui/dist");
     println!("cargo:rerun-if-changed=guest/spark.ext4.gz");
+    println!("cargo:rerun-if-changed=guest/ubuntu.ext4.gz");
+    println!("cargo:rerun-if-changed=guest/alpine.ext4.gz");
     let base = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("ui/dist");
     let mut names: Vec<_> = [
         "index.html",
         "site/index.html",
         "spark.svg",
+        "ubuntu.svg",
+        "alpine.svg",
+        "debian.svg",
         "install.sh",
         "og.png",
         "valley.svg",

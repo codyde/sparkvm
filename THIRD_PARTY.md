@@ -22,6 +22,15 @@ the runtime in SparkVM.
   LICENSE, LICENSE-MIT and THIRD-PARTY.md reproduced in the built notices
   for the component-specific terms, including GPL-2.0-or-later code.
   Relative links in that upstream document refer to the revision above.
+- **Ubuntu 24.04 LTS ARM64**: the default guest is a modified Ubuntu-based
+  filesystem, not an official Canonical image. See /usr/share/doc,
+  /usr/share/common-licenses and /usr/share/sparkvm/ubuntu-packages.tsv.
+  Package sources: https://archive.ubuntu.com/ubuntu/
+- **Alpine Linux 3.22 ARM64**: /usr/share/sparkvm/alpine-packages.tsv
+  lists package versions, origins, aports commits and license identifiers.
+  Sources: https://github.com/alpinelinux/aports and https://distfiles.alpinelinux.org/
+- The distribution marks identify the guest systems. Icons via Simple Icons
+  (https://simpleicons.org/); trademarks belong to their respective owners.
 - **Debian 13 ARM64**: the Dockerfile builds a custom disk from debian:trixie-slim
   using guest/build.sh and guest/kw-init. The packages keep their own licenses.
   In the guest see /usr/share/doc/*/copyright, /usr/share/common-licenses/
@@ -38,12 +47,12 @@ the runtime in SparkVM.
   https://github.com/rsms/inter and https://github.com/JetBrains/JetBrainsMono
 - Rust dependencies: see Cargo.lock, ui/Cargo.lock and
   third_party/licenses/rust-dependencies.txt. The host's ssh and ssh-keygen
-  executables are invoked externally. Debian's OpenSSH server runs in the guest.
+  executables are invoked externally. Each guest runs its own OpenSSH server.
 
 ## Distribution
 
-SparkVM 0.1.0 source bundle (including Debian and runtime sources):
-https://github.com/codyde/sparkvm/releases/download/v0.1.0/sparkvm-source.tar
+SparkVM 0.2.0 source bundle (including guest and runtime sources):
+https://github.com/codyde/sparkvm/releases/download/v0.2.0/sparkvm-source.tar
 See packaging/SOURCES.md for extraction and build instructions.
 
 After changing Cargo dependencies run `python3 scripts/rust-notices.py`.
