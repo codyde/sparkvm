@@ -4,7 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>SparkVM — Linux VMs in your browser</title>
-  <meta name="description" content="Boot Linux in a browser tab. Fork a live shell, take a snapshot and pick up where you left off. A WebAssembly experiment from flintvm.">
+  <meta name="description" content="Run Debian ARM64 in a browser tab with WebAssembly. Fork a live VM, save a snapshot or connect over SSH.">
+  <link rel="canonical" href="https://sparkvm.up.railway.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SparkVM">
+  <meta property="og:url" content="https://sparkvm.up.railway.app/">
+  <meta property="og:title" content="SparkVM — Linux VMs in your browser">
+  <meta property="og:description" content="Run Debian ARM64 in a browser tab with WebAssembly. Fork a live VM, save a snapshot or connect over SSH.">
+  <meta property="og:image" content="https://sparkvm.up.railway.app/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SparkVM — Linux VMs in your browser. A Debian terminal running in a browser tab.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://sparkvm.up.railway.app/og.png">
   <meta name="theme-color" content="#ff5c23">
   <link rel="icon" href="/spark.svg">
   <link rel="stylesheet" href="./site.css">
@@ -41,8 +54,9 @@
   <div class="wrap">
     <section id="ssh">
       <h2>One binary, two terminals</h2>
-      <article><div><h3><b>1</b>Get the CLI</h3><p><a href="/download/sparkvm" download>Download SparkVM for Linux x86-64</a>. Make it executable and put it on your PATH. Run the command to serve your own copy, or use the VM above.</p></div><div class="cmd"><code>sparkvm run</code><button>Copy</button></div></article>
-      <article><div><h3><b>2</b>Connect from another shell</h3><p>Click Enable SSH in the guest. Copy the exact command into your terminal. Compare the key fingerprints and approve the first connection in your browser.</p></div><div class="cmd"><code id="ssh-example">sparkvm ssh</code></div></article>
+      <article><div><h3><b>1</b>Install the CLI</h3><p>On Linux x86-64, the <a href="/install.sh">installer</a> verifies the <a href="https://github.com/codyde/sparkvm/releases/latest">latest release</a> and installs it in ~/.local/bin. Follow any PATH instructions it prints.</p></div><div class="cmd"><code>curl -fsSL https://sparkvm.up.railway.app/install.sh | sh</code><button>Copy</button></div></article>
+      <article><div><h3><b>2</b>Start a local server</h3><p>Open the URL it prints, or skip this step and use the hosted workspace above.</p></div><div class="cmd"><code>sparkvm run</code><button>Copy</button></div></article>
+      <article><div><h3><b>3</b>Connect from another shell</h3><p>Click Enable SSH in the guest. Copy the exact command into your terminal. Compare the key fingerprints and approve the first connection in your browser.</p></div><div class="cmd"><code id="ssh-example">sparkvm ssh</code></div></article>
     </section>
     <section id="start">
       <h2>Your first fork</h2>

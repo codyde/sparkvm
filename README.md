@@ -19,17 +19,21 @@ One Rust executable serves a browser-based ARM64 Linux workspace and connects an
 
 Open [SparkVM](https://sparkvm.up.railway.app/play/), click **Enable SSH**, then run `sparkvm ssh <machine-id>`. With a machine ID the CLI defaults to this hosted instance. Without an ID it connects locally.
 
-## Local
+## Install
 
-On Linux x86-64, download the CLI from the hosted instance:
+On Linux x86-64 with glibc, install the latest [release](https://github.com/codyde/sparkvm/releases/latest):
 
 ```sh
-mkdir -p ~/.local/bin
-curl -fL https://sparkvm.up.railway.app/download/sparkvm -o ~/.local/bin/sparkvm
-chmod +x ~/.local/bin/sparkvm
+curl -fsSL https://sparkvm.up.railway.app/install.sh | sh
 ```
 
-Use `make install` below for a native build. The server prints a URL when it starts:
+The installer verifies SHA-256 and runs `sparkvm --version` before replacing
+`~/.local/bin/sparkvm`. Follow its PATH instructions if prompted. Run it again
+to update, or use `make install` below for a native build.
+
+## Local
+
+The server prints a URL when it starts:
 
 ```sh
 sparkvm run

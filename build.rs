@@ -8,6 +8,8 @@ fn main() {
         "index.html",
         "site/index.html",
         "spark.svg",
+        "install.sh",
+        "og.png",
         "valley.svg",
         "licenses.txt",
     ]

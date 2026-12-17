@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SparkVM · Browser VMs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sparkvm.up.railway.app/play/">
+  <meta property="og:title" content="SparkVM — Linux VMs in your browser">
+  <meta property="og:description" content="Boot Debian ARM64, fork a VM and connect over SSH from your terminal.">
+  <meta property="og:image" content="https://sparkvm.up.railway.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://sparkvm.up.railway.app/og.png">
   <link rel="icon" href="/spark.svg">
 </head>
 <body>
@@ -31,7 +40,7 @@
           <span><i data-lucide="zap"></i><span id="boot"></span></span><span><i data-lucide="clock-3"></i><span id="time"></span></span>
           <button id="ssh">Enable SSH</button>
         </div>
-        <div hidden id="agent"><code></code><button id="copy-ssh">Copy command</button></div>
+        <div hidden id="agent"><code></code><button id="copy-ssh">Copy command</button><a href="https://github.com/codyde/sparkvm#install" target="_blank" rel="noopener">Install CLI ↗</a></div>
         <div class="console">
           <div class="bar"><i data-lucide="terminal"></i>Terminal <span class="spacer"></span><span class="serial">hvc0</span>
             <button id="clear" title="Clear terminal"><i data-lucide="eraser"></i></button><button id="expand" title="Expand terminal"><i data-lucide="maximize"></i></button></div>
