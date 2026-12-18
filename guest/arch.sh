@@ -45,7 +45,7 @@ echo "$key:6:" | gpg --homedir etc/pacman.d/gnupg --import-ownertrust
 cp /tmp/arm.conf etc/pacman.conf
 sed -i '/^NoExtract/d' etc/pacman.conf
 pacman --root /rootfs --config /tmp/arm.conf -Q >usr/share/sparkvm/arch-packages.txt
-chroot /rootfs /usr/bin/update-ca-trust
+# kw-init generates the trust bundle on ARM64; the builder cannot run guest binaries.
 grep -q '^sshd:' etc/passwd || echo 'sshd:x:74:74:Privilege-separated SSH:/var/empty:/usr/bin/nologin' >>etc/passwd
 mkdir -p var/empty
 echo sparkvm >usr/lib/kw-distro

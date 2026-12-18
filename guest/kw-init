@@ -2,6 +2,10 @@
 export PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export HOME=/root TERM=xterm-256color LANG=C.UTF-8
 /usr/lib/kw/rc
+# Arch's package hooks are disabled during cross-installation.
+if [[ -f /etc/arch-release && ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
+    /usr/bin/update-ca-trust || echo 'SparkVM: Arch CA trust setup failed' >&2
+fi
 hostname sparkvm
 /usr/lib/kw/net background
 mkdir -p /work
