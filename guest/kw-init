@@ -12,5 +12,5 @@ printf 'Try \033[1muname -a\033[0m or \033[1mpython3 --version\033[0m\n\n'
 export PS1='\[\e[32m\]\u@\h\[\e[0m\]:\w # '
 /usr/bin/kwbox tty serve &
 while true; do
-    /usr/bin/setsid -c /bin/bash --norc -i </dev/hvc0 >/dev/hvc0 2>&1
+    HATCHWAY_GRAPHICS=iterm /usr/bin/setsid -c /bin/bash --norc -i </dev/hvc0 >/dev/hvc0 2>&1
 done
