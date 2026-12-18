@@ -1,3 +1,4 @@
+import {enableGraphics, imageStream} from './graphics.js'
 import { Terminal as Xterm } from '@xterm/xterm'
 import {images,logo,picker} from './distro.js'
 import { FitAddon } from '@xterm/addon-fit'
@@ -49,7 +50,7 @@ export function spawn(id, capture, distro) {
   const worker = new Worker(new URL('./arm64.worker.js', import.meta.url), {type:'module'})
   const panel = $('#panels').appendChild(document.createElement('div'))
   const term = new Xterm({
-    fontFamily: '"JetBrains Mono", monospace', fontSize: 14, lineHeight: 1.35,
+    fontFamily: '"JetBrains Mono", monospace', fontSize: 14, lineHeight: 1,
     cursorBlink: true, scrollback: 3000,
     theme: { background:'#191a1c', foreground:'#e5e6e8', cursor:'#ff814f', selectionBackground:'#704437', green:'#8bdeaa', brightBlack:'#a2a6ae' },
   })
@@ -58,6 +59,7 @@ export function spawn(id, capture, distro) {
   term.loadAddon(fit)
   term.loadAddon(serialize)
   term.open(panel)
+  enableGraphics(term)
   term.onData(data => app.input(id, data))
   term.write(capture ? 'Restoring machine…' : `Booting SparkVM · ${image.name} ${image.version} ARM64…\r\n`)
   const fail = message => {
@@ -66,7 +68,7 @@ export function spawn(id, capture, distro) {
     app.event(id, 'error', message, 0)
   }
   const timeout = setTimeout(() => fail('Linux startup timed out'), 180000)
-  handles.set(id, { worker, term, fit, panel, timeout, image })
+  handles.set(id, { worker, term, fit, panel, timeout, image, normalize: imageStream() })
   term.onResize(({cols, rows}) => send(id,'resize',{cols,rows}))
   const decoder = new TextDecoder()
   worker.onerror = e => fail(e.message || 'Worker failed')
@@ -107,7 +109,10 @@ export function spawn(id, capture, distro) {
 }
 export function booted(id) { clearTimeout(handles.get(id).timeout) }
 export function send(id, type, value) { handles.get(id).worker.postMessage({type,value}) }
-export function write(id, text) { handles.get(id).term.write(text) }
+export function write(id, text) {
+  const {term, normalize} = handles.get(id)
+  term.write(normalize(text))
+}
 export function destroy(id) {
   const {worker, term, panel, timeout} = handles.get(id)
   clearTimeout(timeout)
