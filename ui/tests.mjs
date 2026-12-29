@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 
 const home = mkdtempSync(`${tmpdir()}/sparkvm-test-`)
 const stranger = mkdtempSync(`${tmpdir()}/sparkvm-other-`)
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
+// These tests read the terminal through its DOM renderer, so keep WebGL off.
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-3d-apis']})
 const page=await browser.newPage()
 page.on('pageerror',console.error)
 const host=process.env.URL || 'http://127.0.0.1:8624'

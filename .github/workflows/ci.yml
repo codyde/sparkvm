@@ -1,0 +1,68 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # BuildKit's own ARM64 emulation, as on Railway. Installing QEMU on the
+      # host would hide build steps that only work with it.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the four guests and the server
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: builder
+          tags: sparkvm-builder
+          load: true
+      - name: Unit tests
+        run: docker run --rm sparkvm-builder cargo test --locked
+      - name: Extract the binary and guest inventories
+        run: |
+          id=$(docker create sparkvm-builder)
+          mkdir -p out
+          docker cp "$id:/src/target/release/sparkvm" out/sparkvm
+          docker cp "$id:/src/guest" out/guest
+          docker rm "$id"
+          for d in spark:debian-packages.tsv ubuntu:ubuntu-packages.tsv alpine:alpine-packages.tsv arch:arch-packages.txt; do
+            gzip -dc "out/guest/${d%%:*}.ext4.gz" > /tmp/disk
+            /usr/sbin/debugfs -R "cat /usr/share/sparkvm/${d#*:}" /tmp/disk > "out/${d#*:}" 2>/dev/null
+            test -s "out/${d#*:}"
+            echo "${d#*:}: $(diff "guest/${d#*:}" "out/${d#*:}" | grep -c '^[<>]' || true) lines differ from the reviewed list"
+          done
+          rm -rf /tmp/disk out/guest
+          out/sparkvm --version
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install the browser
+        working-directory: ui
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Boot and use all four guests
+        working-directory: ui
+        env:
+          SPARKVM_BIN: ../out/sparkvm
+        run: |
+          "$SPARKVM_BIN" run & server=$!
+          trap 'kill $server' EXIT
+          timeout 30 sh -c 'until curl -fs http://127.0.0.1:8624/health; do sleep 1; done'
+          node hero.test.mjs
+          node distros.test.mjs
+          TEST_NET=1 node tests.mjs
+          TEST_NET=1 TEST_ARCH=1 node tests.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sparkvm
+          path: out/
+          retention-days: 14

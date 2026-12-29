@@ -1,7 +1,8 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM})
+// These tests read the terminal through its DOM renderer, so keep WebGL off.
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-3d-apis']})
 const page = await browser.newPage()
 const guest = page.frameLocator('iframe')
 const active = guest.locator('#panels > div:not([hidden])')
@@ -27,6 +28,8 @@ try {
     if (name==='Arch') await shell('pacman -Q bash','bash 5.')
   }
   await shell('echo kept:$(cat /work/probe)','kept:42')
+  await shell("printf '\\033]1337;File=inline=1;width=14;height=7;preserveAspectRatio=1:iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\\007'; echo image:$((40+2))",'image:42')
+  await active.locator('canvas.xterm-image-layer').waitFor({state:'attached'})
   assert.equal(await guest.locator('[data-machine]').count(),4)
   await page.click('.toolbar [data-boot]')
   await guest.locator('[data-machine="4"]').click()

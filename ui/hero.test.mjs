@@ -1,7 +1,8 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM})
+// These tests read the terminal through its DOM renderer, so keep WebGL off.
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM,args:['--disable-3d-apis']})
 const page = await browser.newPage()
 const guest = page.frameLocator('iframe')
 const terminal = guest.locator('.xterm-rows')

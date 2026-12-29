@@ -6,7 +6,7 @@ The credits below distinguish design inspiration from code we redistribute.
 
 ## Design lineage
 
-The interface and snapshot/fork workflow draw on flintvm (https://flint.hatchway.run/).
+The interface and snapshot/fork workflow draw on flintvm (https://flintvm.buildwithcode.io/).
 Its native VMM descends from ignition and libkrun. Those VMM crates are not
 the runtime in SparkVM.
 
