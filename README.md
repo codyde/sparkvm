@@ -1,7 +1,7 @@
 # SparkVM
 
 Powered by [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa.
-The [flintvm](https://flint.hatchway.run/) project inspired the interface
+The [flintvm](https://flintvm.buildwithcode.io/) project inspired the interface
 and fork-and-restore workflow. SparkVM's original code is licensed under
 [Apache-2.0](LICENSE). See [NOTICE](NOTICE), [upstream credits and sources](THIRD_PARTY.md)
 and `sparkvm licenses` for the separate licenses of bundled components.

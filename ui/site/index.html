@@ -87,13 +87,13 @@
     </section>
     <section id="faq">
       <h2>FAQ</h2>
-      <details open><summary>What’s the connection to flintvm?</summary><p><a href="https://flint.hatchway.run/">flintvm</a> runs Linux microVMs on Apple silicon. SparkVM brings that fork-and-restore workflow to a browser tab using Rust and WebAssembly. The snapshot formats are different.</p></details>
+      <details open><summary>What’s the connection to flintvm?</summary><p><a href="https://flintvm.buildwithcode.io/">flintvm</a> runs Linux microVMs on Apple silicon. SparkVM brings that fork-and-restore workflow to a browser tab using Rust and WebAssembly. The snapshot formats are different.</p></details>
       <details><summary>What’s in the guest?</summary><p>Ubuntu 24.04 LTS by default, with Debian 13, Alpine 3.22 and Arch Linux ARM available in the terminal picker. All four include Bash, Python, Git, curl and OpenSSH. Guests can resolve public IPv4 addresses and access public HTTP and HTTPS sites. Other TCP ports depend on the host. Ping and general UDP are unavailable.</p></details>
       <details><summary>Can I SSH into a browser tab?</summary><p>Yes. The <a href="#ssh">SSH quickstart</a> works locally and on Railway. Keep the guest running. Each restored or forked VM needs its own connection.</p></details>
       <details><summary>What happens when I close the tab?</summary><p>The VM stops. Click Snapshot and wait for confirmation before you leave. Open the demo again in the same browser and select your snapshot in the sidebar. Clearing site data also deletes saved snapshots.</p></details>
       <details><summary>Does a friend opening this page get my VM?</summary><p>No. Each visitor boots a fresh copy. The demo stores snapshots on your device, so sharing the link shares the starting image, not your changes.</p></details>
     </section>
-    <footer><span>Powered by <a href="https://github.com/pithings/unkernel"><strong>unkernel ↗</strong></a> · Inspired by <a href="https://flint.hatchway.run/">flintvm ↗</a></span><a href="/licenses.txt">Credits &amp; licenses</a><a href="https://github.com/codyde/sparkvm" target="_blank" rel="noopener">GitHub ↗</a><a href="https://github.com/codyde/sparkvm/releases/latest">Downloads ↗</a><a href="#top">Back to top ↑</a></footer>
+    <footer><span>Powered by <a href="https://github.com/pithings/unkernel"><strong>unkernel ↗</strong></a> · Inspired by <a href="https://flintvm.buildwithcode.io/">flintvm ↗</a></span><a href="/licenses.txt">Credits &amp; licenses</a><a href="https://github.com/codyde/sparkvm" target="_blank" rel="noopener">GitHub ↗</a><a href="https://github.com/codyde/sparkvm/releases/latest">Downloads ↗</a><a href="#top">Back to top ↑</a></footer>
   </div>
   <script type="module" src="./site.js"></script>
 </body>
