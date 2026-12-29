@@ -81,7 +81,7 @@ export function spawn(id, capture, distro) {
       if (handles.has(id)) send(id,'decision',{ticket:value.ticket,allow})
       return
     }
-    if (type === 'sshError') return notify(value)
+    if (type === 'sshError' || type === 'notice') return notify(value)
     if (type === 'ssh') {
       Object.assign(handles.get(id),{machine:value,connecting:false})
       if (id === active) refresh($('#status').className, $('#remove').disabled)

@@ -103,8 +103,10 @@ const net = {
     socket.onclose = e => {
       clearInterval(draining)
       if (closed) return
-      if (e.wasClean) ev.onEnd()
-      ev.onClose(e.wasClean ? null : new Error('TCP destination unavailable'))
+      const clean = e.wasClean && e.code !== 1008
+      if (e.code === 1008) emit('notice', e.reason)
+      if (clean) ev.onEnd()
+      ev.onClose(clean ? null : new Error(e.reason || 'TCP destination unavailable'))
     }
     return {
       write(data) {

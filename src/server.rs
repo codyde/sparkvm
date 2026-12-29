@@ -1,10 +1,11 @@
+use crate::limits::{Limits, Refused, Slot};
 use anyhow::{Result, ensure};
 use axum::{
     Router,
     body::Bytes,
     extract::{
         Path, State, WebSocketUpgrade,
-        ws::{Message, WebSocket},
+        ws::{CloseFrame, Message, WebSocket},
     },
     http::{HeaderMap, StatusCode, Uri, header},
     response::{IntoResponse, Response},
@@ -20,7 +21,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::HashMap,
     io::Read,
-    net::Ipv4Addr,
+    net::{IpAddr, Ipv4Addr},
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -46,7 +47,8 @@ struct Registry {
 }
 struct App {
     ports: Vec<u16>,
-    network: Arc<tokio::sync::Semaphore>,
+    limits: Arc<Limits>,
+    ip_header: Option<header::HeaderName>,
     disks: HashMap<&'static str, Disk>,
     origin: String,
     local: bool,
@@ -61,7 +63,7 @@ fn random_id() -> String {
     format!("{:032x}", rand::random::<u128>())
 }
 
-pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
+pub async fn serve(port: u16, origin: Option<String>, ip_header: Option<String>) -> Result<()> {
     let local = origin.is_none();
     let origin = origin.unwrap_or_else(|| format!("http://127.0.0.1:{port}"));
     let origin = origin.trim_end_matches('/').to_string();
@@ -101,7 +103,12 @@ pub async fn serve(port: u16, origin: Option<String>) -> Result<()> {
             .filter(|p| !p.is_empty())
             .map(str::parse)
             .collect::<Result<_, _>>()?,
-        network: Arc::new(tokio::sync::Semaphore::new(128)),
+        limits: Limits::new(),
+        // Local servers have one visitor, so only the shared limit applies.
+        ip_header: ip_header
+            .filter(|_| !local)
+            .map(|name| name.parse())
+            .transpose()?,
         disks,
         origin: origin.clone(),
         local,
@@ -226,6 +233,24 @@ fn browser(app: &App, h: &HeaderMap) -> std::result::Result<(), StatusCode> {
         return Err(StatusCode::FORBIDDEN);
     }
     Ok(())
+}
+/// Takes a relay slot for the visitor named by the trusted proxy header.
+fn slot(app: &App, h: &HeaderMap) -> std::result::Result<Slot, Refused> {
+    let visitor = app.ip_header.as_ref().map(|name| {
+        h.get(name)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.trim().parse().ok())
+            // Visitors the proxy didn't identify share one allowance.
+            .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED))
+    });
+    app.limits.acquire(visitor)
+}
+const DATA_LIMIT: &str = "Network limit reached (2 GiB per hour). Try again later.";
+fn over_limit() -> Message {
+    Message::Close(Some(CloseFrame {
+        code: 1008,
+        reason: DATA_LIMIT.into(),
+    }))
 }
 async fn register(State(app): State<Shared>, h: HeaderMap, ws: WebSocketUpgrade) -> HttpResult {
     browser(&app, &h)?;
@@ -362,10 +387,7 @@ async fn dns(State(app): State<Shared>, h: HeaderMap, Path(host): Path<String>) 
     {
         return Err(StatusCode::NOT_FOUND);
     }
-    let _slot = app
-        .network
-        .try_acquire()
-        .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+    let _slot = slot(&app, &h).map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
     // Absolute name: never append the relay host's resolver search domains.
     let answers = timeout(
         Duration::from_secs(5),
@@ -397,28 +419,38 @@ async fn tcp(
     {
         return Err(StatusCode::FORBIDDEN);
     }
-    let slot = app
-        .network
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
+    let slot = match slot(&app, &h) {
+        Ok(slot) => slot,
+        // Browsers can't read a refused handshake, so say why in the close frame.
+        Err(Refused::Data) => {
+            return Ok(ws.on_upgrade(|mut socket| async move {
+                let _ = socket.send(over_limit()).await;
+            }));
+        }
+        Err(Refused::Busy) => return Err(StatusCode::TOO_MANY_REQUESTS),
+    };
     // Dial only the checked address, never re-resolve after validation.
     let mut remote = timeout(Duration::from_secs(10), TcpStream::connect((ip, port)))
         .await
         .map_err(|_| StatusCode::GATEWAY_TIMEOUT)?
         .map_err(|_| StatusCode::BAD_GATEWAY)?;
     Ok(ws.max_message_size(1024*1024).on_upgrade(move|mut socket|async move{
-        let _slot=slot;
         let mut buf=[0;32768];
         loop{
             tokio::select!{
                 _=tokio::time::sleep(Duration::from_secs(120))=>break,
                 r=remote.read(&mut buf)=>match r{
                     Ok(0)|Err(_)=>break,
-                    Ok(n)=>if socket.send(Message::Binary(Bytes::copy_from_slice(&buf[..n]))).await.is_err(){break}
+                    Ok(n)=>{
+                        if !slot.count(n){let _=socket.send(over_limit()).await;return}
+                        if socket.send(Message::Binary(Bytes::copy_from_slice(&buf[..n]))).await.is_err(){break}
+                    }
                 },
                 m=socket.recv()=>match m{
-                    Some(Ok(Message::Binary(bytes)))=>if remote.write_all(&bytes).await.is_err(){break},
+                    Some(Ok(Message::Binary(bytes)))=>{
+                        if !slot.count(bytes.len()){let _=socket.send(over_limit()).await;return}
+                        if remote.write_all(&bytes).await.is_err(){break}
+                    }
                     Some(Ok(Message::Text(s))) if s=="fin"=>if remote.shutdown().await.is_err(){break},
                     _=>break
                 }

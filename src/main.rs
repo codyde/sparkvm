@@ -1,4 +1,5 @@
 mod client;
+mod limits;
 mod server;
 
 use anyhow::{Result, ensure};
@@ -23,6 +24,10 @@ enum Commands {
         /// Public HTTPS origin, e.g. https://sparkvm.example.com. Enables hosted mode.
         #[arg(long, env = "SPARKVM_ORIGIN")]
         origin: Option<String>,
+        /// Header your reverse proxy always sets to the visitor's address, e.g.
+        /// x-real-ip. Enables per-visitor network limits. Set automatically on Railway.
+        #[arg(long, env = "SPARKVM_CLIENT_IP_HEADER")]
+        client_ip_header: Option<String>,
     },
     /// Connect to an SSH-enabled machine, optionally executing a command.
     Ssh {
@@ -44,6 +49,7 @@ async fn main() -> Result<ExitCode> {
     match Cli::parse().command.unwrap_or(Commands::Run {
         port: 8624,
         origin: None,
+        client_ip_header: None,
     }) {
         Commands::Licenses => {
             use std::io::Write;
@@ -54,7 +60,14 @@ async fn main() -> Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Commands::Run { port, origin } => {
+        Commands::Run {
+            port,
+            origin,
+            client_ip_header,
+        } => {
+            // Railway's public edge overwrites X-Real-IP on every request.
+            let client_ip_header = client_ip_header
+                .or_else(|| std::env::var_os("RAILWAY_ENVIRONMENT_ID").map(|_| "x-real-ip".into()));
             let origin = origin.or_else(|| {
                 std::env::var("RAILWAY_PUBLIC_DOMAIN")
                     .ok()
@@ -64,7 +77,7 @@ async fn main() -> Result<ExitCode> {
                 origin.is_some() || std::env::var_os("RAILWAY_ENVIRONMENT_ID").is_none(),
                 "Generate a Railway domain or set SPARKVM_ORIGIN"
             );
-            server::serve(port, origin).await?;
+            server::serve(port, origin, client_ip_header).await?;
             Ok(ExitCode::SUCCESS)
         }
         Commands::Ssh {
